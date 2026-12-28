@@ -1,0 +1,3402 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="briefing">
+  <title>نمودار درختی مغالطات منطقی — راهنمای جامع و تعاملی</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Category accent tokens */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-5: #4c3f78;
+      --data-context: #c4bfb2;
+
+      /* Category soft tint surfaces */
+      --cat-1-tint: #eef4f6;
+      --cat-2-tint: #fbf4df;
+      --cat-3-tint: #edf5f1;
+      --cat-4-tint: #faeeec;
+      --cat-5-tint: #f1eff7;
+
+      /* Fonts */
+      --font-headline: 'Noto Naskh Arabic', 'Source Serif 4', serif;
+      --font-body: 'Vazirmatn', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Vazirmatn', 'Geist Mono', monospace;
+      --font-mono: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: 0;
+      --label-tracking: 0;
+      --shadow-sm: 0 1px 2px color-mix(in srgb, var(--on-surface) 8%, transparent);
+      --shadow-card: 0 1px 3px color-mix(in srgb, var(--on-surface) 6%, transparent);
+      --shadow-card-hover: 0 4px 12px color-mix(in srgb, var(--on-surface) 12%, transparent);
+      --shadow-highlight: 0 0 0 2px var(--primary-container), 0 4px 12px color-mix(in srgb, var(--on-surface) 14%, transparent);
+      --tint-hover-ink: color-mix(in srgb, var(--on-surface) 3%, transparent);
+      --tint-hover-light: color-mix(in srgb, var(--on-primary) 8%, transparent);
+      --tint-hover-light-strong: color-mix(in srgb, var(--on-primary) 18%, transparent);
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --warning: #785008;
+      --focus: #1f4e5f;
+
+      /* Type scale (Dashboard / Explorer) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Briefing Dossier Header */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-start {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .progress-pill {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--card-border);
+      border-radius: var(--badge-radius);
+      padding: 0.2rem 0.65rem;
+      font-size: var(--label-size);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .progress-pill strong {
+      color: var(--secondary);
+      font-family: var(--font-mono);
+    }
+
+    .hero-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .hero-copy {
+      max-width: 65ch;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0 0;
+      line-height: 1.5;
+    }
+
+    /* Summary KPI strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .cat-kpi-btn {
+      text-align: right;
+      cursor: pointer;
+      border-top-width: 3px;
+      border-top-style: solid;
+      min-height: 44px;
+    }
+    .cat-kpi-btn:hover {
+      background: var(--surface-container);
+    }
+    .cat-kpi-btn.active-filter {
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    .cat-kpi-btn[data-cat="1"] { border-top-color: var(--data-1); }
+    .cat-kpi-btn[data-cat="2"] { border-top-color: var(--data-2); }
+    .cat-kpi-btn[data-cat="3"] { border-top-color: var(--data-3); }
+    .cat-kpi-btn[data-cat="4"] { border-top-color: var(--data-4); }
+    .cat-kpi-btn[data-cat="5"] { border-top-color: var(--data-5); }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .index-num {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: 0.1rem 0.45rem;
+      border-radius: var(--badge-radius);
+    }
+    .kpi-count {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .kpi-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 0 0;
+    }
+    .kpi-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Controls Bar */
+    .controls-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .search-field {
+      flex: 1 1 280px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 0.85rem;
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .text-input:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+      background: var(--surface-container-low);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container);
+    }
+    .btn-secondary.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+    .btn-gold:hover {
+      box-shadow: inset 0 0 0 1px var(--outline);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      background: var(--surface-container);
+      padding: 3px;
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      min-height: 38px;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--badge-radius);
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .seg-btn.is-active {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Search results drawer */
+    .search-results-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: var(--section-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .search-results-panel[hidden] { display: none; }
+    .search-results-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .search-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .search-hit-btn {
+      text-align: right;
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .search-hit-btn:hover {
+      background: var(--surface-container);
+    }
+    .search-hit-meta {
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .search-hit-title {
+      font-weight: 700;
+      color: var(--on-surface);
+      font-size: 0.95rem;
+    }
+    .search-hit-snippet {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Tree Diagram Stage */
+    .tree-workspace {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .tree-workspace[hidden] { display: none; }
+
+    .tree-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-bottom: var(--card-border);
+    }
+    .tree-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .tree-hint {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      padding: 0 var(--space-xs);
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .tree-viewport {
+      position: relative;
+      width: 100%;
+      height: 70vh;
+      min-height: 520px;
+      max-height: 820px;
+      overflow: auto;
+      background-color: var(--background);
+      background-image: radial-gradient(var(--outline-variant) 1px, transparent 1px);
+      background-size: 20px 20px;
+      cursor: grab;
+      direction: ltr; /* Precision coordinate plane; nodes stay RTL inside */
+    }
+    .tree-viewport.is-dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+    .tree-stage {
+      position: relative;
+      transform-origin: top left;
+      transition: transform var(--dur-short) var(--ease-out);
+      min-width: 100%;
+      min-height: 100%;
+    }
+    .tree-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .tree-edge {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      opacity: 0.8;
+      transition: opacity var(--dur-micro) var(--ease-out), stroke-width var(--dur-micro) var(--ease-out);
+    }
+    .tree-edge-cat-0 { stroke: var(--outline-variant); }
+    .tree-edge-cat-1 { stroke: var(--data-1); }
+    .tree-edge-cat-2 { stroke: var(--data-2); }
+    .tree-edge-cat-3 { stroke: var(--data-3); }
+    .tree-edge-cat-4 { stroke: var(--data-4); }
+    .tree-edge-cat-5 { stroke: var(--data-5); }
+
+    /* Tree Nodes */
+    .tree-node {
+      position: absolute;
+      direction: rtl;
+      display: flex;
+      align-items: stretch;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tree-node:hover {
+      box-shadow: var(--shadow-card-hover);
+      z-index: 4;
+    }
+    .tree-node.is-root {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      border-right: 4px solid var(--primary-container);
+    }
+    .tree-node.is-cat[data-cat="1"] { border-right: 4px solid var(--data-1); background: var(--cat-1-tint); }
+    .tree-node.is-cat[data-cat="2"] { border-right: 4px solid var(--data-2); background: var(--cat-2-tint); }
+    .tree-node.is-cat[data-cat="3"] { border-right: 4px solid var(--data-3); background: var(--cat-3-tint); }
+    .tree-node.is-cat[data-cat="4"] { border-right: 4px solid var(--data-4); background: var(--cat-4-tint); }
+    .tree-node.is-cat[data-cat="5"] { border-right: 4px solid var(--data-5); background: var(--cat-5-tint); }
+
+    .tree-node.is-sub[data-cat="1"] { border-right: 3px solid var(--data-1); }
+    .tree-node.is-leaf[data-cat="1"] { border-right: 3px solid var(--data-1); }
+    .tree-node.is-leaf[data-cat="2"] { border-right: 3px solid var(--data-2); }
+    .tree-node.is-leaf[data-cat="3"] { border-right: 3px solid var(--data-3); }
+    .tree-node.is-leaf[data-cat="4"] { border-right: 3px solid var(--data-4); }
+    .tree-node.is-leaf[data-cat="5"] { border-right: 3px solid var(--data-5); }
+
+    .tree-node.is-highlighted {
+      box-shadow: var(--shadow-highlight);
+    }
+
+    .node-main-btn {
+      flex: 1 1 auto;
+      background: transparent;
+      border: none;
+      padding: 0.45rem 0.65rem;
+      text-align: right;
+      cursor: pointer;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      min-height: 44px;
+      border-radius: var(--rounded-lg);
+    }
+    .node-main-btn:hover {
+      background: var(--tint-hover-ink);
+    }
+    .tree-node.is-root .node-main-btn:hover {
+      background: var(--tint-hover-light);
+    }
+    .node-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .node-title {
+      font-weight: 700;
+      font-size: 0.875rem;
+      line-height: 1.3;
+    }
+    .tree-node.is-root .node-title {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      color: var(--on-primary);
+    }
+    .tree-node.is-cat .node-title {
+      font-family: var(--font-headline);
+      font-size: 0.96rem;
+    }
+    .node-sub {
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tree-node.is-root .node-sub {
+      color: var(--surface-container-high);
+    }
+    .node-num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+    }
+    .node-studied-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--positive);
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .node-toggle-btn {
+      flex: 0 0 38px;
+      border: none;
+      border-right: 1px solid var(--outline-variant);
+      background: var(--tint-hover-ink);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-top-left-radius: var(--rounded-lg);
+      border-bottom-left-radius: var(--rounded-lg);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .tree-node.is-root .node-toggle-btn {
+      border-right-color: var(--tint-hover-light-strong);
+      background: var(--tint-hover-light);
+      color: var(--on-primary);
+    }
+    .node-toggle-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .tree-node.is-root .node-toggle-btn:hover {
+      background: var(--tint-hover-light-strong);
+    }
+    .toggle-count {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 500;
+      opacity: 0.78;
+    }
+
+    /* Legend bar inside tree */
+    .tree-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-top: var(--card-border);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch-1 { background: var(--data-1); }
+    .swatch-2 { background: var(--data-2); }
+    .swatch-3 { background: var(--data-3); }
+    .swatch-4 { background: var(--data-4); }
+    .swatch-5 { background: var(--data-5); }
+
+    /* Directory / Matrix View */
+    .directory-workspace {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .directory-workspace[hidden] { display: none; }
+
+    .cat-section {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .cat-section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .cat-section-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .cat-section-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      margin: 0;
+    }
+    .cat-tag {
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: var(--badge-radius);
+      color: var(--on-primary);
+    }
+    .cat-tag-1 { background: var(--data-1); }
+    .cat-tag-2 { background: var(--tertiary); }
+    .cat-tag-3 { background: var(--data-3); }
+    .cat-tag-4 { background: var(--data-4); }
+    .cat-tag-5 { background: var(--data-5); }
+
+    .subbranch-block {
+      margin-top: var(--space-md);
+    }
+    .subbranch-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-sm);
+    }
+    .subbranch-heading h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .fallacy-grid-card {
+      text-align: right;
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .fallacy-grid-card:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .fallacy-grid-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .fallacy-grid-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+    .fallacy-grid-def {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Slide / Card Detail View */
+    .slide-workspace {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      animation: slideEnter var(--dur-short) var(--ease-out);
+    }
+    .slide-workspace[hidden] { display: none; }
+
+    @keyframes slideEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-nav-bar {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .breadcrumb-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 0.85rem;
+    }
+    .crumb-btn {
+      background: transparent;
+      border: none;
+      color: var(--secondary);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.25rem 0.45rem;
+      border-radius: var(--badge-radius);
+      min-height: 36px;
+    }
+    .crumb-btn:hover {
+      background: var(--surface-container);
+      text-decoration: underline;
+    }
+    .crumb-current {
+      color: var(--on-surface);
+      font-weight: 700;
+      padding: 0.25rem 0.45rem;
+    }
+    .crumb-sep {
+      color: var(--on-surface-variant);
+    }
+
+    .slide-deck-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding: 0 var(--space-sm);
+      font-weight: 600;
+    }
+
+    .slide-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      border-top: 4px solid var(--primary);
+    }
+    .slide-card[data-cat="1"] { border-top-color: var(--data-1); }
+    .slide-card[data-cat="2"] { border-top-color: var(--data-2); }
+    .slide-card[data-cat="3"] { border-top-color: var(--data-3); }
+    .slide-card[data-cat="4"] { border-top-color: var(--data-4); }
+    .slide-card[data-cat="5"] { border-top-color: var(--data-5); }
+
+    .slide-header {
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .slide-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .slide-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .slide-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .slide-concept-lead {
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--secondary);
+      margin: 0;
+      max-width: 65ch;
+      line-height: 1.6;
+    }
+
+    .slide-body-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .slide-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .slide-section-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+      background: var(--cat-2-tint);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--badge-radius);
+      align-self: flex-start;
+      margin-bottom: var(--space-xs);
+    }
+    .slide-prose {
+      margin: 0;
+      max-width: 65ch;
+      line-height: 1.75;
+      color: var(--on-surface);
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .aside-box-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .examples-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .example-item {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-right: 3px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--on-surface);
+    }
+    .roots-list {
+      list-style: none;
+      margin: var(--space-sm) 0 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .roots-list li {
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--badge-radius);
+      font-size: 0.875rem;
+    }
+
+    .slide-children-section {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .slide-children-heading {
+      font-family: var(--font-headline);
+      font-size: 1.1rem;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .siblings-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .sibling-chip {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: 0.35rem 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      cursor: pointer;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .sibling-chip:hover {
+      background: var(--surface-container);
+    }
+    .sibling-chip.is-current {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .slide-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+    }
+
+    .source-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-md);
+      margin-top: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 820px) {
+      .slide-body-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .slide-card {
+        padding: var(--space-md);
+      }
+      .controls-panel {
+        padding: var(--space-md);
+      }
+      .tree-viewport {
+        min-height: 440px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Top Editorial Briefing Header -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-start">
+          <span class="dossier-pill">منطق کاربردی • نقشه جامع</span>
+          <span class="dossier-meta">۵ دسته‌بندی اصلی • ۳ زیرشاخه تبیینی • ۶۶ مغالطه و زیرمجموعه</span>
+        </div>
+        <div class="progress-pill" id="study-progress-pill">
+          <span>مرور شده:</span>
+          <strong id="study-progress-count">۰ از ۶۶</strong>
+        </div>
+      </div>
+      <div class="hero-head">
+        <div class="hero-copy">
+          <h1 class="title">نمودار درختی مغالطات منطقی</h1>
+          <p class="standfirst">ساختار سلسله‌مراتبی خطاهای شناختی، زبانی و استدلالی — روی هر دسته یا مغالطه کلیک کنید تا نمای کارتی و مثال‌های آن باز شود.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 5 Main Category KPI Cards -->
+    <section aria-label="پنج دسته‌بندی اصلی مغالطات">
+      <div class="kpi-strip" id="category-kpi-strip">
+        <button type="button" class="figure-card cat-kpi-btn" data-cat="1" onclick="focusCategoryFromKpi('cat-1')">
+          <div class="kpi-top">
+            <span class="index-num">۰۱</span>
+            <span class="kpi-count">۳ شاخه • ۱۹ مغالطه</span>
+          </div>
+          <h2 class="kpi-title">تبیین‌های مغالطی</h2>
+          <p class="kpi-desc">بیان گزاره ساده و غیر استدلالی از طریق ابهام، خبر ناقص یا نقل نادرست.</p>
+        </button>
+
+        <button type="button" class="figure-card cat-kpi-btn" data-cat="2" onclick="focusCategoryFromKpi('cat-2')">
+          <div class="kpi-top">
+            <span class="index-num">۰۲</span>
+            <span class="kpi-count">۱۸ مغالطه</span>
+          </div>
+          <h2 class="kpi-title">ادعای بدون استدلال</h2>
+          <p class="kpi-desc">طرح ادعای بی‌دلیل و به‌کارگیری ترفندهای روانی، زبانی یا ارعابی برای قبولاندن آن.</p>
+        </button>
+
+        <button type="button" class="figure-card cat-kpi-btn" data-cat="3" onclick="focusCategoryFromKpi('cat-3')">
+          <div class="kpi-top">
+            <span class="index-num">۰۳</span>
+            <span class="kpi-count">۱۳ مغالطه</span>
+          </div>
+          <h2 class="kpi-title">مغالطات مقام نقد</h2>
+          <p class="kpi-desc">توسل به شیوه‌های غیرمنطقی برای رد و ابطال سخن دیگران بدون ارائه برهان.</p>
+        </button>
+
+        <button type="button" class="figure-card cat-kpi-btn" data-cat="4" onclick="focusCategoryFromKpi('cat-4')">
+          <div class="kpi-top">
+            <span class="index-num">۰۴</span>
+            <span class="kpi-count">۱۰ مغالطه</span>
+          </div>
+          <h2 class="kpi-title">مغالطات مقام دفاع</h2>
+          <p class="kpi-desc">مواجهه غیرمنطقی و فرار از پاسخ‌گویی در برابر اشکالات و انتقادهای واردشده.</p>
+        </button>
+
+        <button type="button" class="figure-card cat-kpi-btn" data-cat="5" onclick="focusCategoryFromKpi('cat-5')">
+          <div class="kpi-top">
+            <span class="index-num">۰۵</span>
+            <span class="kpi-count">۶ شاخه استدلالی</span>
+          </div>
+          <h2 class="kpi-title">مغالطه در استدلال</h2>
+          <p class="kpi-desc">خطای ساختاری یا محتوایی در چیدمان مقدمات و ربط منطقی تا نتیجه.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Search & View Mode Toolbar -->
+    <section class="controls-panel" id="main-controls-panel" aria-label="جستجو و تنظیمات نمایش">
+      <div class="search-field">
+        <label class="field-label" for="search-input">جستجو در عنوان، تعریف یا مثال مغالطات</label>
+        <div class="search-input-wrap">
+          <input type="search" id="search-input" class="text-input" placeholder="مثلاً: اشتراک لفظ، پهلوان‌پنبه، توریه، گوجه‌سبز..." oninput="handleSearch(this.value)">
+          <button type="button" class="btn btn-secondary" id="clear-search-btn" onclick="clearSearch()" hidden>پاک کردن</button>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <div class="segmented-group" role="group" aria-label="تغییر نمای اصلی">
+          <button type="button" class="seg-btn is-active" id="view-tree-btn" onclick="setMainMode('tree')">نمودار درختی</button>
+          <button type="button" class="seg-btn" id="view-directory-btn" onclick="setMainMode('directory')">فهرست دسته‌بندی</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search Results Panel -->
+    <section class="search-results-panel" id="search-results-panel" hidden aria-live="polite">
+      <div class="search-results-head">
+        <strong id="search-results-count">نتایج جستجو</strong>
+        <button type="button" class="btn btn-secondary" onclick="clearSearch()">بستن نتایج</button>
+      </div>
+      <div class="search-results-grid" id="search-results-grid"></div>
+    </section>
+
+    <!-- Primary Interactive Tree Diagram Workspace -->
+    <main id="tree-workspace" class="tree-workspace" aria-label="نمودار بصری درختی مغالطات">
+      <div class="tree-toolbar">
+        <div class="tree-toolbar-group">
+          <button type="button" class="btn btn-primary" onclick="expandAllBranches()">باز کردن همه شاخه‌ها</button>
+          <button type="button" class="btn btn-secondary" onclick="collapseToCategories()">نمایش ۵ دسته اصلی</button>
+          <button type="button" class="btn btn-secondary" onclick="openNodeSlide('root')">معرفی کل مجموعه</button>
+        </div>
+        <div class="tree-toolbar-group">
+          <span class="tree-hint">برای گشودن زیرشاخه روی «+» و برای مطالعه روی عنوان گره کلیک کنید</span>
+        </div>
+        <div class="tree-toolbar-group">
+          <button type="button" class="btn btn-secondary" onclick="adjustZoom(-0.12)" aria-label="کوچک‌نمایی نمودار">−</button>
+          <span class="zoom-readout" id="zoom-readout">100%</span>
+          <button type="button" class="btn btn-secondary" onclick="adjustZoom(0.12)" aria-label="بزرگ‌نمایی نمودار">+</button>
+          <button type="button" class="btn btn-secondary" onclick="resetZoomAndScroll()">تنظیم مرکز</button>
+        </div>
+      </div>
+
+      <div class="tree-viewport" id="tree-viewport" tabindex="0" aria-label="بوم نمودار درختی تعاملی">
+        <div class="tree-stage" id="tree-stage">
+          <svg class="tree-svg" id="tree-svg" aria-hidden="true"></svg>
+          <div id="tree-nodes-layer"></div>
+        </div>
+      </div>
+
+      <div class="tree-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-swatch swatch-1"></span>تبیین‌های مغالطی</span>
+          <span class="legend-item"><span class="legend-swatch swatch-2"></span>ادعای بدون استدلال</span>
+          <span class="legend-item"><span class="legend-swatch swatch-3"></span>مغالطات مقام نقد</span>
+          <span class="legend-item"><span class="legend-swatch swatch-4"></span>مغالطات مقام دفاع</span>
+          <span class="legend-item"><span class="legend-swatch swatch-5"></span>مغالطه در استدلال</span>
+        </div>
+        <span>کلیک و کشیدن با ماوس یا اسکرول برای جابه‌جایی در بوم</span>
+      </div>
+    </main>
+
+    <!-- Structured Directory View (Alternative Scan Mode) -->
+    <section id="directory-workspace" class="directory-workspace" hidden aria-label="فهرست دسته‌بندی‌شده مغالطات">
+      <!-- Populated dynamically -->
+    </section>
+
+    <!-- Slide / Card Detail View -->
+    <section id="slide-workspace" class="slide-workspace" hidden aria-label="نمای اسلایدی توضیحات و مثال‌ها">
+      <div class="slide-nav-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-sm);">
+          <button type="button" class="btn btn-primary" onclick="returnToTree()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            بازگشت به نمودار اصلی
+          </button>
+          <nav aria-label="مسیر سلسله‌مراتب">
+            <ol class="breadcrumb-list" id="slide-breadcrumbs"></ol>
+          </nav>
+        </div>
+
+        <div class="slide-deck-controls">
+          <button type="button" class="btn btn-secondary" id="prev-slide-btn" onclick="navigateSlide(-1)">اسلاید قبلی</button>
+          <span class="slide-counter" id="slide-counter">۱ از ۷۵</span>
+          <button type="button" class="btn btn-secondary" id="next-slide-btn" onclick="navigateSlide(1)">اسلاید بعدی</button>
+        </div>
+      </div>
+
+      <article class="slide-card" id="slide-card">
+        <div class="slide-header">
+          <div class="slide-header-top">
+            <div class="slide-badges" id="slide-badges"></div>
+            <button type="button" class="btn btn-secondary" id="mark-studied-btn" onclick="toggleCurrentStudied()">علامت‌گذاری مطالعه‌شده</button>
+          </div>
+          <h2 class="slide-title" id="slide-title">عنوان</h2>
+          <p class="slide-concept-lead" id="slide-concept"></p>
+        </div>
+
+        <div class="slide-body-grid">
+          <div class="slide-col">
+            <div>
+              <span class="slide-section-label">توضیحات مفصل و مفهوم منطقی</span>
+              <p class="slide-prose" id="slide-detail"></p>
+            </div>
+            <div class="aside-box" id="slide-mechanism-box">
+              <h3 class="aside-box-title" id="slide-mechanism-title">سازوکار و نکته تشخیص</h3>
+              <p class="slide-prose" id="slide-mechanism"></p>
+              <ul class="roots-list" id="slide-roots-list" hidden></ul>
+            </div>
+          </div>
+
+          <div class="slide-col">
+            <div class="aside-box">
+              <h3 class="aside-box-title">مثال‌ها و مصادیق کاربردی</h3>
+              <ul class="examples-list" id="slide-examples"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-children-section" id="slide-children-section" hidden>
+          <h3 class="slide-children-heading" id="slide-children-heading">زیرشاخه‌های این دسته</h3>
+          <div class="card-grid" id="slide-children-grid"></div>
+        </div>
+
+        <div class="slide-children-section" id="slide-siblings-section" hidden>
+          <h3 class="slide-children-heading">سایر مغالطات هم‌دسته</h3>
+          <div class="siblings-strip" id="slide-siblings-strip"></div>
+        </div>
+
+        <div class="slide-footer-bar">
+          <button type="button" class="btn btn-gold" onclick="returnToTree()">
+            بازگشت به نمودار درختی
+          </button>
+          <div class="slide-deck-controls">
+            <button type="button" class="btn btn-secondary" id="prev-slide-btn-bottom" onclick="navigateSlide(-1)">اسلاید قبلی</button>
+            <button type="button" class="btn btn-secondary" id="next-slide-btn-bottom" onclick="navigateSlide(1)">اسلاید بعدی</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="source-footer">
+      <span>منبع محتوا: جزوه کامل منطق (مباحث مغالطات: تبیین‌های مغالطی، ادعای بدون استدلال، مغالطات مقام نقد، مغالطات مقام دفاع و مغالطه در استدلال).</span>
+      <span>کلیدهای میانبر در نمای اسلایدی: <bdi dir="ltr">Esc</bdi> بازگشت به نمودار • کلیدهای جهت‌نما تغییر اسلاید</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const FALLACY_DATA = [
+      {
+        id: `root`,
+        parentId: null,
+        cat: 0,
+        level: 0,
+        num: `۰۰`,
+        title: `مغالطات منطقی`,
+        shortDesc: `۵ دسته‌بندی اصلی و ۶۶ زیرشاخه`,
+        concept: `مغالطه به هرگونه خطای ظاهری یا فریبنده در بیان، ادعا، نقد، دفاع یا استدلال گفته می‌شود که در ظاهر درست به نظر می‌رسد اما از نظر منطقی نادرست یا گمراه‌کننده است.`,
+        detail: `بر اساس دسته‌بندی جامع منطق کاربردی، مغالطات تنها به خطاهای درون قیاس و برهان محدود نمی‌شوند؛ بلکه از سطح بیان یک گزاره ساده (تبیین‌های مغالطی) تا طرح ادعای بی‌دلیل، واکنش غیرمنطقی منتقد (مقام نقد)، فرار از پاسخ‌گویی مدافع (مقام دفاع) و سرانجام خطای ساختاری در خود استدلال را در بر می‌گیرند.`,
+        mechanism: `برای تحلیل هر سخن مشکوک ابتدا جایگاه گوینده را تشخیص دهید: آیا صرفاً گزاره‌ای را بیان می‌کند، ادعایی بدون دلیل دارد، در حال نقد دیگری است، از موضع خود دفاع می‌کند یا در حال اقامه استدلال است؟`,
+        examples: [
+          `مغالطه در بیان ساده (تبیین مغالطی): استفاده از لفظ مشترک برای ایجاد برداشت دوگانه بدون اقامه استدلال.`,
+          `مغالطه در مقام ادعا: تکرار یک ادعا یا تهدید و تطمیع مخاطب به جای آوردن دلیل.`,
+          `مغالطه در مقام نقد و دفاع: حمله به شخصیت گوینده (توهین) یا تغییر دادن موضوع بحث (نکته انحرافی).`
+        ]
+      },
+      /* ================= CATEGORY 1: تبیین‌های مغالطی ================= */
+      {
+        id: `cat-1`,
+        parentId: `root`,
+        cat: 1,
+        level: 1,
+        num: `۰۱`,
+        title: `تبیین‌های مغالطی`,
+        shortDesc: `۳ شاخه اصلی • ۱۹ مغالطه`,
+        concept: `وقوع یک مغالطه در بیان یک گزاره ساده، بدون جنبه استدلالی آن. در این مورد شخص در پی اثبات ادعایی نیست.`,
+        detail: `در تبیین‌های مغالطی، گوینده استدلالی برای اثبات یا رد موضوعی نمی‌آورد، بلکه خودِ شیوه بیان خبر، تعریف، جمله یا نقل‌قول به گونه‌ای است که مخاطب را به خطا می‌اندازد. این دسته به سه شاخه اصلی تقسیم می‌شود: ۱. ابهام، ۲. خبر ناقص و ۳. نقل.`,
+        mechanism: `پرسش کلیدی برای کشف تبیین‌های مغالطی این است: آیا این جمله تمام واقعیت را روشن، بدون ایهام و با امانت کامل بیان کرده یا بخش‌هایی را مبهم، گزینشی یا تحریف‌شده منتقل می‌کند؟`,
+        examples: [
+          `ابهام: حراج لوازم خانگی از ۵٪ تا ۵۰٪ (مخاطب تخفیف ۵۰٪ را برای همه کالاها تصور می‌کند).`,
+          `خبر ناقص: گزارش تنها ۹ مورد غیبت بدون ذکر اینکه ۷ مورد آن غیرموجه و بیش از حد مجاز بوده است.`,
+          `نقل: گزینش بخشی از جمله مثبت یا منفی یک منتقد به قصد وارونه‌کردن نظر واقعی او.`
+        ]
+      },
+      {
+        id: `sub-1-1`,
+        parentId: `cat-1`,
+        cat: 1,
+        level: 2,
+        num: `۱-۱`,
+        title: `ابهام`,
+        shortDesc: `۸ زیرمجموعه زبانی و معنایی`,
+        concept: `مطلب به صورت مبهم بیان می‌شود (عمدی یا سهوی)، به طوری که بیش از یک معنا یا دامنه شمول از آن برداشت گردد.`,
+        detail: `ابهام می‌تواند از تعدد معانی یک واژه، ساختار دستوری جمله، خلط میان کل و اجزا، بی‌مرز بودن کلمات، نامشخص بودن کمیت (سور) یا چرخه معیوب در تعریف ناشی شود. در بسیاری موارد گوینده عمداً از ابهام بهره می‌برد تا در شرایط مختلف مدعی یکی از معانی شود.`,
+        mechanism: `تشخیص ابهام با بازخواست معنایی انجام می‌شود: «منظور دقیق شما از این واژه چیست؟»، «حکم شامل همه افراد است یا برخی؟» و «آیا این ویژگی مربوط به تک‌تک اجزاست یا کل مجموعه؟»`,
+        examples: [
+          `اشتراک لفظ در آگهی‌های تجاری (تخفیف تا ۵۰٪).`,
+          `اهمال سور: بیان حکم بدون ذکر «همه» یا «بعضی» برای القای کلیت.`
+        ]
+      },
+      {
+        id: `f-1-1-1`,
+        parentId: `sub-1-1`,
+        cat: 1,
+        level: 3,
+        num: `۱`,
+        title: `اشتراک لفظ`,
+        shortDesc: `تعدد معانی یک واژه مشترک`,
+        concept: `استفاده از یک لفظ مشترک در جمله، به طوری که شنونده معنایی مغایر با معنای موردنظر گوینده را از آن درک کند و یا اینکه اساساً گوینده در مورد تعدد معانی تعمد داشته باشد و بخواهد در شرایط مختلف مدعی یکی از آن معانی شود.`,
+        detail: `اشتراک لفظ متداول‌ترین مغالطه در تبیین‌های زبانی است. بسیاری از واژه‌ها در زبان دارای بیش از یک معنا یا کاربرد هستند. اگر گوینده بدون قرینه روشن از لفظ مشترک استفاده کند، مخاطب معنای رایج‌تر یا دلخواه‌تر را برداشت می‌کند در حالی که گوینده در مقام پاسخ‌گویی به معنای دیگری استناد می‌کند.`,
+        mechanism: `نکته مهم منبع: «اشتراک لفظ متداول‌ترین مغالطه است!» برای خنثی‌سازی آن باید معنای دقیق لفظ مورد نظر را پیش از ادامه بحث مشخص و تعریف کرد.`,
+        examples: [
+          `تابلو و آگهی: «حراج لوازم خانگی از ۵٪ تا ۵۰٪» (مخاطب گمان می‌کند اجناس اصلی ۵۰٪ تخفیف دارند، در حالی که شاید فقط یک قلم ارزان ۵۰٪ و بقیه ۵٪ باشد).`,
+          `استفاده از واژه‌هایی مانند «آزادی»، «شیر»، «حق» یا «طبیعی» با دو معنای متفاوت در یک گفت‌وگو.`
+        ]
+      },
+      {
+        id: `f-1-1-2`,
+        parentId: `sub-1-1`,
+        cat: 1,
+        level: 3,
+        num: `۲`,
+        title: `ابهام ساختاری`,
+        shortDesc: `دوپهلویی در ساختار نحوی جمله`,
+        concept: `ایجاد ابهام نه به دلیل معنای تک‌تک کلمات، بلکه به سبب چینش نحوی، محل قرارگیری ویرگول، یا پیوند میان اجزای جمله که دو یا چند برداشت متفاوت را ممکن می‌سازد.`,
+        detail: `در ابهام ساختاری، هر واژه به تنهایی معنای روشنی دارد، اما ترکیب دستوری جمله به گونه‌ای است که مرجع ضمیر، صفت یا قید مشخص نیست. این نوع ابهام در متون حقوقی، قراردادها و تیترهای خبری بسیار رخ می‌دهد.`,
+        mechanism: `با بازنویسی جمله و تغییر محل مکث یا افزودن نشانه سجاوندی، مشخص می‌شود که جمله دو ساختار نحوی متفاوت را پنهان کرده است.`,
+        examples: [
+          `جمله «بخشش، لازم نیست اعدامش کنید» در برابر «بخشش لازم نیست، اعدامش کنید» (ابهام ناشی از نبودِ درنگ و نشانه‌گذاری).`,
+          `عبارت «استقبال گرم کارمندان از مدیران جدید و خانواده‌هایشان» (آیا خانواده‌های کارمندان هم حضور داشتند یا فقط خانواده‌های مدیران؟).`
+        ]
+      },
+      {
+        id: `f-1-1-3`,
+        parentId: `sub-1-1`,
+        cat: 1,
+        level: 3,
+        num: `۳`,
+        title: `ترکیب مفصل`,
+        shortDesc: `نسبت‌دادن حکم اجزا به کل مجموعه`,
+        concept: `جمع‌کردن و ترکیب احکام یا ویژگی‌هایی که تنها به صورت جداگانه و منفصل درباره اجزا صادق است، و نسبت دادن نادرست آن‌ها به کل مجموعه در حالت اجتماع.`,
+        detail: `بسیاری از ویژگی‌ها برای یک فرد یا جزء به تنهایی برقرارند، اما وقتی همه اجزا در کنار هم قرار می‌گیرند آن ویژگی دیگر صدق نمی‌کند یا برعکس. در ترکیب مفصل، گوینده مرز میان «هر یک به تنهایی» و «همه با هم» را مبهم می‌گذارد.`,
+        mechanism: `بررسی کنید آیا گزاره درباره حالت جمعی (مجموعاً) بیان شده یا حالت توزیعی (تک‌تک). آنچه برای هر جزء ممکن است، لزوماً برای اجتماع همه اجزا ممکن نیست.`,
+        examples: [
+          `هر بازیکن این تیم بهترین بازیکن در پست خود است، پس این تیم حتماً بهترین و هماهنگ‌ترین تیم جهان است (بدون توجه به تعامل جمعی).`,
+          `پنج و دو عددهای فرد و زوج هستند؛ پس هفت که ترکیب آن‌هاست هم فرد و هم زوج است (خلط ویژگی‌های مجزا با ترکیب).`
+        ]
+      },
+      {
+        id: `f-1-1-4`,
+        parentId: `sub-1-1`,
+        cat: 1,
+        level: 3,
+        num: `۴`,
+        title: `تفصیل مرکب`,
+        shortDesc: `تعمیم حکم کل به تک‌تک اجزا`,
+        concept: `جدا کردن و تفکیک حکمی که تنها درباره کلِ یک مجموعه یا در حالت ترکیب صادق است و تعمیم نادرست آن به تک‌تک اجزای تشکیل‌دهنده.`,
+        detail: `تفصیل مرکب نقطه مقابل «ترکیب مفصل» است. وقتی درباره یک جمعیت، سازمان یا مجموعه یک ویژگی کلی بیان می‌شود، این ویژگی ممکن است حاصل برآیند کل مجموعه باشد و درباره تک‌تک افراد یا اجزا صادق نباشد.`,
+        mechanism: `از خود بپرسید: آیا این صفت متعلق به «کلیت ساختار» است یا متعلق به «هر عضو به صورت منفرد»؟`,
+        examples: [
+          `ساکنان این کلان‌شهر سالانه میلیون‌ها دلار مالیات می‌پردازند؛ بنابراین علی که ساکن این شهر است فرد بسیار ثروتمندی است.`,
+          `کتابخانه ملی میلیون‌ها جلد کتاب دارد؛ پس این کتابچه کوچک که جزئی از کتابخانه ملی است حاوی اطلاعات فراوانی است.`
+        ]
+      },
+      {
+        id: `f-1-1-5`,
+        parentId: `sub-1-1`,
+        cat: 1,
+        level: 3,
+        num: `۵`,
+        title: `واژه‌های مبهم`,
+        shortDesc: `به‌کارگیری عبارات بی‌مرز و کش‌دار`,
+        concept: `استفاده از واژه‌ها و صفت‌های نسبی و مبهم که مرز دقیق مصداق آن‌ها روشن نیست و هر کس می‌تواند تفسیر متفاوتی از آن داشته باشد.`,
+        detail: `کلماتی مانند «بسیار»، «مناسب»، «به‌زودی»، «طبیعی»، «موفق» یا «استاندارد» بدون معیار سنجش مشخص، گزاره را از دقت منطقی خارج می‌کنند و راه را برای فرار از مسئولیت در قبال ادعا باز می‌گذارند.`,
+        mechanism: `مطالبه شاخص عینی و کمّی: «دقیقاً چه عددی یا چه ویژگی‌ای را مناسب یا زیاد می‌دانید؟»`,
+        examples: [
+          `«پروژه با سرعت مناسب در حال پیشرفت است و به‌زودی به بهره‌برداری می‌رسد» (بدون ذکر درصد پیشرفت یا تاریخ دقیق).`,
+          `«این محصول کاملاً طبیعی و بی‌ضرر است» (مبهم بودن حدود واژه طبیعی و بی‌ضرر).`
+        ]
+      },
+      {
+        id: `f-1-1-6`,
+        parentId: `sub-1-1`,
+        cat: 1,
+        level: 3,
+        num: `۶`,
+        title: `اهمال سور`,
+        shortDesc: `حذف قید کمیت (همه / برخی) در گزاره`,
+        concept: `بیان‌نکردن سور (قید کمیت مانند «همه»، «هیچ‌یک»، «برخی» یا «بیشتر») در یک گزاره، که باعث می‌شود شنونده حکمِ جزئی را به عنوان حکم کلی برداشت کند.`,
+        detail: `در منطق، گزاره‌ای که سور آن ذکر نشده «مُهمَله» نامیده می‌شود. در محاوره روزمره، وقتی گوینده قید کمیت را حذف می‌کند، ذهن مخاطب به طور پیش‌فرض به سمت تعمیم کلی می‌رود، در حالی که گوینده در صورت نقد می‌تواند بگوید «منظورم برخی بود نه همه».`,
+        mechanism: `همیشه پیش از پذیرش یک حکم عمومی درباره گروه‌ها، بپرسید: «همه آن‌ها، اکثریت آن‌ها یا فقط چند نفر؟»`,
+        examples: [
+          `«دانش‌آموزان این مدرسه تنبل هستند» (بیان‌نشدن اینکه همه، برخی یا تعداد اندکی تنبل‌اند).`,
+          `«جوانان امروزی به تاریخ بی‌توجه‌اند» (حذف قید کمیت برای القای عمومیت).`
+        ]
+      },
+      {
+        id: `f-1-1-7`,
+        parentId: `sub-1-1`,
+        cat: 1,
+        level: 3,
+        num: `۷`,
+        title: `سورهای کلی‌نما`,
+        shortDesc: `القا قطعیت با قیدهای تقریبی`,
+        concept: `استفاده از عباراتی چون «تقریباً همه»، «معمولاً»، «غالب»، «اکثراً» یا «به‌طور کلی» به گونه‌ای که در ظاهر تعمیم علمی و فراگیر به نظر برسند، اما در واقع معیار دقیقی نداشته و موارد نقض را بپوشانند.`,
+        detail: `سورهای کلی‌نما مرز روشنی بین اکثریت آماری معتبر و تصور ذهنی گوینده ندارند. مخاطب با شنیدن آن‌ها حس می‌کند با یک قانون کلی روبه‌روست، اما در عمل هنگام روبه‌رو شدن با مثال نقض، گوینده پشت قید «معمولاً» پنهان می‌شود.`,
+        mechanism: `تفاوت میان «قانون کلی» و «گزارش آماری دقیق» را روشن کنید و درصد واقعی پشت واژه کلی‌نما را بپرسید.`,
+        examples: [
+          `«همه‌جا می‌گویند این روش جواب نمی‌دهد» یا «معمولاً کسانی که این رشته را می‌خوانند بیکار می‌مانند».`,
+          `«در اغلب موارد این دارو بدون عارضه است» (بدون ارائه نرخ دقیق عوارض).`
+        ]
+      },
+      {
+        id: `f-1-1-8`,
+        parentId: `sub-1-1`,
+        cat: 1,
+        level: 3,
+        num: `۸`,
+        title: `تعریف دوری`,
+        shortDesc: `تعریف یک مفهوم با خودش یا هم‌معنایش`,
+        concept: `تعریف کردن یک واژه یا مفهوم با استفاده از خودِ همان واژه یا مفهومی که درک آن متوقف بر دانستن تعریف نخست است.`,
+        detail: `هدف از تعریف، روشن‌کردن معنای یک مفهوم مجهول با کمک مفاهیم معلوم و روشن‌تر است. در تعریف دوری، هیچ آگاهی تازه‌ای به مخاطب اضافه نمی‌شود و ذهن در یک حلقه بسته می‌چرخد.`,
+        mechanism: `اگر پس از جایگزین کردنِ تعریف به جای واژه اصلی، همچنان همان پرسش اولیه باقی بماند، با تعریف دوری روبه‌رو هستیم.`,
+        examples: [
+          `«مسکن دارویی است که درد را تسکین می‌دهد» یا «خواب‌آور ماده‌ای است که خاصیت خواب‌آوری دارد».`,
+          `«کار منطقی یعنی کاری که مطابق با اصول منطق باشد» (بدون توضیح خودِ اصول منطق).`
+        ]
+      },
+
+      {
+        id: `sub-1-2`,
+        parentId: `cat-1`,
+        cat: 1,
+        level: 2,
+        num: `۱-۲`,
+        title: `خبر ناقص`,
+        shortDesc: `۵ زیرمجموعه • کوچک‌نمایی، آمار و گزینش`,
+        concept: `انتقال گزینشی یا نامتوازن بخش‌هایی از یک واقعیت، به گونه‌ای که اگرچه ممکن است هیچ بخشی به صراحت دروغ نباشد، تصویر ذهنی مخاطب از واقعیت تحریف شود.`,
+        detail: `در این دسته از تبیین‌های مغالطی، گوینده با بزرگ‌نمایی یک جنبه، کوچک‌نمایی وجه دیگر، حذف شرایط و زمینه، یا ارائه آمار و نمودارهای گمراه‌کننده، بخشی از حقیقت را پنهان نگه می‌دارد تا برداشت دلخواه خود را القا کند.`,
+        mechanism: `در مواجهه با هر گزارش خبری یا آماری، بپرسید: «چه اطلاعات یا قید و شرطی در این خبر گفته نشده است که دانستن آن قضاوت را تغییر می‌دهد؟»`,
+        examples: [
+          `کوچک‌نمایی: بیان مجموع غیبت‌ها بدون تفکیک غیبت غیرموجه بیش از حد مجاز.`,
+          `مغالطات آماری: استفاده از میانگین یا نمودارهای با مقیاس بریده‌شده.`
+        ]
+      },
+      {
+        id: `f-1-2-1`,
+        parentId: `sub-1-2`,
+        cat: 1,
+        level: 3,
+        num: `۱`,
+        title: `بزرگ‌نمایی`,
+        shortDesc: `برجسته‌سازی بیش‌ازحد یک واقعیت جزئی`,
+        concept: `جلوه‌دادن جنبه یا جنبه‌های خاصی از یک واقعیت به صورت بزرگ‌تر، مهم‌تر یا فراگیرتر از آنچه در واقعیت هست.`,
+        detail: `بزرگ‌نمایی نقطه مقابل کوچک‌نمایی در سرفصل خبر ناقص است. در این شیوه، یک رویداد محدود، خطر احتمالی یا دستاورد کوچک با استفاده از واژگان پرطمطراق، فونت درشت یا حذف زمینه واقعی، به اندازه یک بحران یا پیروزی بزرگ نمایش داده می‌شود.`,
+        mechanism: `مقایسه اندازه واقعی پدیده با مقیاس کل جامعه یا دوره زمانی کامل، بزرگ‌نمایی را آشکار می‌کند.`,
+        examples: [
+          `تیتر زدن یک نقص فنی جزئی در یک خط تولید به عنوان «فاجعه صنعتی بی‌سابقه».`,
+          `تبدیل یک نمونه موردی موفق به «تحول کامل بازار» بدون اشاره به سهم کوچک آن.`
+        ]
+      },
+      {
+        id: `f-1-2-2`,
+        parentId: `sub-1-2`,
+        cat: 1,
+        level: 3,
+        num: `۲`,
+        title: `حذف زمینه و شرایط`,
+        shortDesc: `بیان خبر بدون قیدهای ضروری آن`,
+        concept: `گزارش یک رخداد یا داده به صورت بریده از بستر زمانی، مکانی و شرایطی که آن رخداد در آن شکل گرفته است.`,
+        detail: `بسیاری از گزاره‌ها تنها در یک شرایط خاص درست یا معنادار هستند. وقتی بخش شرطی یا زمینه واقعی از خبر حذف شود، مخاطب آن را یک حکم مطلق تلقی می‌کند و به نتیجه نادرست می‌رسد.`,
+        mechanism: `پرسش از پیش‌نیازها و شرایط: «این اتفاق در چه شرایطی، برای چه گروهی و در مقایسه با چه وضعیت اولیه‌ای رخ داده است؟»`,
+        examples: [
+          `اعلام «افزایش دو برابری فروش شرکت» بدون ذکر این نکته که سال گذشته کارخانه شش ماه تعطیل بوده است.`,
+          `نقل قیمت ارزان یک کالا بدون اشاره به حذف گارانتی، هزینه ارسال یا کاهش وزن بسته.`
+        ]
+      },
+      {
+        id: `f-1-2-3`,
+        parentId: `sub-1-2`,
+        cat: 1,
+        level: 3,
+        num: `۳`,
+        title: `گزینش جانبدارانه اطلاعات`,
+        shortDesc: `انتخاب تک‌بعدی شواهد همسو`,
+        concept: `انتخاب و ارائه تنها آن بخش از اطلاعات و شواهد که با نظر گوینده همسوست و نادیده‌گرفتن داده‌های نقض‌کننده یا مکمل.`,
+        detail: `حتی اگر تک‌تک داده‌های ارائه‌شده صحیح باشند، انتخاب جهت‌دار آن‌ها باعث می‌شود تصویر کلّی به شدت نامتوازن شود و مخاطب نتواند ارزیابی منصفانه‌ای داشته باشد.`,
+        mechanism: `برای سنجش اعتبار یک گزارش، همیشه به دنبال شواهد مقابل یا داده‌هایی بگردید که به عمد از روایت کنار گذاشته شده‌اند.`,
+        examples: [
+          `نمایش تنها نظرات پنج مشتری راضی در تبلیغ یک محصول و حذف صدها گزارش خرابی.`,
+          `گزارش موفقیت‌های مقطعی یک سیاست بدون اشاره به هزینه‌ها و پیامدهای جانبی آن.`
+        ]
+      },
+      {
+        id: `f-1-2-4`,
+        parentId: `sub-1-2`,
+        cat: 1,
+        level: 3,
+        num: `۴`,
+        title: `کوچک‌نمایی`,
+        shortDesc: `کم‌اهمیت جلوه‌دادن واقعیت مهم`,
+        concept: `جلوه دادن جنبه یا جنبه‌های خاصی از یک واقعیت به صورت کوچک‌تر و کم‌اهمیت‌تر از آنچه هست.`,
+        detail: `در کوچک‌نمایی (که در جزوه منطق با فونت درشت و ریز تابلوها نیز مثال زده شده)، بخش اصلی و مهم ماجرا در حاشیه قرار می‌گیرد یا طوری بیان می‌شود که تخلف یا کاستی موجود ناچیز به نظر برسد. برای نمونه در تابلوها، واژه جذاب با فونت درشت و قید محدودکننده (مانند «کمک» یا «نیم‌کیلو») بسیار ریز نوشته می‌شود.`,
+        mechanism: `به اعداد پنهان، قیدهای ریزنوشته‌شده و معیار واقعی (مانند تفکیک غیبت موجه از غیرموجه) دقت کنید.`,
+        examples: [
+          `«تمام غیبت‌های موجه و غیرموجه من ۹ بار است و فقط سه بار از حد مجاز بیشتر است، چرا بزرگش می‌کنید؟!» (در حالی که شما ۷ غیبت غیرموجه داشتید و به هر حال بیشتر از حد مجاز غیبت کردید).`,
+          `تابلوها: «گوجه‌سبز ... نیم‌کیلو» (که «نیم‌کیلو» با فونت بسیار ریز زیر قیمت نوشته می‌شود).`,
+          `تابلو: «۱۰۰ کمک دندان‌پزشک تجربی» (بزرگ‌نوشتن «دندان‌پزشک» و کوچک‌نوشتن کلمات «کمک» و «تجربی»).`
+        ]
+      },
+      {
+        id: `f-1-2-5`,
+        parentId: `sub-1-2`,
+        cat: 1,
+        level: 3,
+        num: `۵`,
+        title: `مغالطات آماری`,
+        shortDesc: `گمراه‌سازی با میانگین، نمودار و تصویر`,
+        concept: `استفاده از آمار و اطلاعات آماری می‌تواند لغزشگاهی باشد که زمینه ارتکاب برخی مغالطات را فراهم می‌کند.`,
+        detail: `در جزوه منطق به سه ابزار رایج این مغالطه اشاره شده است: استفاده گمراه‌کننده از «متوسط (میانگین)» که تفاوت‌های شدید داده را پنهان می‌کند، «نمودارهای گمراه‌کننده» (مثلاً بریدن محور عمودی برای بزرگ‌جلوه‌دادن تغییر اندک)، و «تصاویر یک‌بعدی» (تغییر هم‌زمان طول و عرض یک شکل برای نمایش افزایش خطی که خطای بصری مساحت ایجاد می‌کند).`,
+        mechanism: `هنگام دیدن آمار، محورهای نمودار (به‌ویژه نقطه صفر)، نوع شاخص مرکزی (میانگین در برابر میانه) و اندازه نمونه را بررسی کنید.`,
+        examples: [
+          `متوسط: استفاده از میانگین درآمد دو فرد با درآمد ۱ میلیون و ۹۹ میلیون (میانگین ۵۰ میلیون که تصویر واقعی هیچ‌کدام نیست).`,
+          `نمودارهای گمراه‌کننده: شروع محور عمودی از ۹۵ به جای ۰ تا افزایش ۱ درصدی بسیار عظیم دیده شود.`,
+          `تصاویر یک‌بعدی: دوبرابر کردن هم‌زمان عرض و ارتفاع یک کیسه پول که در ذهن مخاطب افزایش ۴ برابری را القا می‌کند.`
+        ]
+      },
+
+      {
+        id: `sub-1-3`,
+        parentId: `cat-1`,
+        cat: 1,
+        level: 2,
+        num: `۱-۳`,
+        title: `نقل`,
+        shortDesc: `۶ مغالطه در بازگویی سخن دیگران`,
+        concept: `نقل نادرست، ناقص، توریه‌آمیز یا تحریف‌شده از سخنان، خبرها یا مقاصد دیگران.`,
+        detail: `بخش بزرگی از اطلاعات ما از راه نقل سخن دیگران به دست می‌آید. مغالطه در نقل از دروغ آشکار (نقل خلاف واقع) آغاز می‌شود و تا شیوه‌های پیچیده‌تری چون توریه، نقل‌قول ناقص، تحریف، تفسیر نادرست و تأکید لفظی امتداد می‌یابد.`,
+        mechanism: `بهترین پادزهر در برابر مغالطات نقل، مراجعه به متن کامل سخن اصلی، بررسی لحن و بافت جمله و جدا کردن «لفظ نقل‌شده» از «برداشت ناقل» است.`,
+        examples: [
+          `نقل‌قول ناقص از نقد یک کتاب برای نشان‌دادن اینکه منتقد آن را ستوده است.`,
+          `تأکید لفظی روی یک واژه در جمله «ما نباید به هموطنان خود دروغ بگوییم».`
+        ]
+      },
+      {
+        id: `f-1-3-1`,
+        parentId: `sub-1-3`,
+        cat: 1,
+        level: 3,
+        num: `۱`,
+        title: `نقل خلاف واقع`,
+        shortDesc: `عدم مطابقت خبر با واقعیت (دروغ)`,
+        concept: `عدم مطابقت خبر نقل شده با واقعیت؛ که برخلاف مغالطات دیگر صرفاً با تحلیل منطقی جمله قابل تشخیص نیست!`,
+        detail: `در این نوع مغالطه، گوینده خبری را نقل می‌کند که اساساً با واقعیت بیرونی مطابقت ندارد (دروغ). ویژگی متمایز این مغالطه آن است که ساختار ظاهری گزاره هیچ نشانه زبانی یا منطقی از خطا ندارد و تنها با راستی‌آزمایی و تطبیق با واقعیت کشف می‌شود. در منبع به این حدیث نیز اشاره شده: «بنده طعم ایمان را نمی‌چشد مگر دروغ را به شوخی و جدی ترک کند.»`,
+        mechanism: `نکته منبع: «برخلاف مغالطات دیگر قابل تشخیص نیست!» بنابراین تنها راه کشف آن تحقیق میدانی، بررسی اسناد معتبر و منابع دست‌اول است.`,
+        examples: [
+          `«او مدیر ارشد است و حقوق ۳۰۰ میلیونی می‌گیره!» (ادعای خلاف واقع درباره میزان حقوق).`,
+          `نقل حدیث یا آمار ساختگی که هیچ سند و ریشه‌ای در واقعیت ندارد.`
+        ]
+      },
+      {
+        id: `f-1-3-2`,
+        parentId: `sub-1-3`,
+        cat: 1,
+        level: 3,
+        num: `۲`,
+        title: `توریه (صرفه‌جویی در بیان حقیقت)`,
+        shortDesc: `سخن ظاهراً راست با برداشت دروغین مخاطب`,
+        concept: `بیان سخنی که ظاهراً معنای آن درست است، اما آنچه مخاطب از آن درک می‌کند نادرست و دروغین است.`,
+        detail: `در توریه، گوینده جمله‌ای می‌سازد که از نظر فنی و با در نظر گرفتن یک معنای دور یا قید پنهان، صادق است؛ اما گوینده می‌داند که شنونده معنای نزدیک و متعارف آن را برداشت می‌کند و فریب می‌خورد.`,
+        mechanism: `دقت به قیدهای پنهان و تعدد معانی عبارات متعارف در پاسخ‌های کوتاه و دوپهلو.`,
+        examples: [
+          `مریم حیاط است... بگو خونه نیست! (به معنای اینکه درون اتاقِ خانه نیست و در حیاط است، اما مخاطب می‌فهمد مریم اصلاً منزل نیست).`,
+          `الان پول دستم نیست! (در حالی که کیف پولش توی جیبش است و فقط کف دستش نیست).`,
+          `آیا تو چیزی می‌دانی؟ خدا می‌دونه! (در ظاهر سوگند یا اظهار بی‌اطلاعی به نظر می‌رسد در حالی که معنای تحت‌اللفظی آن صرفاً اخبار به علم خداوند است).`
+        ]
+      },
+      {
+        id: `f-1-3-3`,
+        parentId: `sub-1-3`,
+        cat: 1,
+        level: 3,
+        num: `۳`,
+        title: `نقل‌قول ناقص`,
+        shortDesc: `نقل گزینشی بخشی از سخن به قصد فریب`,
+        concept: `نقل گزینشی بخشی از سخنان کسی به قصد فریب دادن مخاطبان، به گونه‌ای که بخش حذف‌شده معنای جمله نقل‌شده را دگرگون یا مقید می‌کرده است.`,
+        detail: `در نقل‌قول ناقص، کلمات عیناً متعلق به گوینده اصلی هستند، اما با قیچی‌کردن مقدمات، شرایط، استثناها یا جملات قبل و بعد، نتیجه‌ای کاملاً برخلاف نظر اصلی گوینده به مخاطب القا می‌شود.`,
+        mechanism: `هرگاه نقل‌قولی با سه‌نقطه (...) بریده شده یا تنها یک تکه کوتاه از یک نقد طولانی آورده شده است، به متن کامل مراجعه کنید.`,
+        examples: [
+          `متن کامل منتقد: «این کتاب در خیلی زمینه‌ها نقص‌های فراوانی دارد، ولی به طور کلی کتاب خوبی است و در صورت نبود کتاب دیگری، در تنهایی آن را بخوانید.» ← نقل‌قول ناقص در تبلیغ کتاب: «به طور کلی کتاب خوبی است... آن را بخوانید!»`,
+          `بریدن شرط «اگر بودجه تامین نشود» از جمله یک مدیر تا اصل وعده تغییر یابد.`
+        ]
+      },
+      {
+        id: `f-1-3-4`,
+        parentId: `sub-1-3`,
+        cat: 1,
+        level: 3,
+        num: `۴`,
+        title: `تحریف`,
+        shortDesc: `تغییر لفظی یا افزودن و کاستن در متن`,
+        concept: `تغییر دادن الفاظ، جابه‌جایی کلمات یا افزودن و کاستن بخش‌هایی در سخن نقل‌شده، به طوری که معنای اصلی آن دگرگون شود.`,
+        detail: `در جزوه منطق هنگام معرفی «تفسیر نادرست» به مقایسه آن با «نقل‌قول ناقص» و «تحریف» اشاره شده است: تحریف برخلاف نقل‌قول ناقص تنها به حذف بسنده نمی‌کند، بلکه ساختار عبارت یا کلمات را تغییر می‌دهد، با این حال پیچیدگی و تاثیر مخرب آن هنوز کمتر از تفسیر نادرست است.`,
+        mechanism: `تطبیق لفظ‌به‌لفظ سخن نقل‌شده با نسخه مکتوب یا صوتی اصلی، تحریف را نمایان می‌سازد.`,
+        examples: [
+          `تغییر قید «ممكن است» به «قطعاً» هنگام بازگویی گزارش یک کارشناس.`,
+          `جابه‌جا کردن فاعل و مفعول یا تغییر زمان فعل در ترجمه و بازنشر یک سخنرانی.`
+        ]
+      },
+      {
+        id: `f-1-3-5`,
+        parentId: `sub-1-3`,
+        cat: 1,
+        level: 3,
+        num: `۵`,
+        title: `تفسیر نادرست`,
+        shortDesc: `تفسیر سخن برخلاف مقصود واقعی گوینده`,
+        concept: `تفسیر یک سخن به گونه‌ای مغایر با اغراض گوینده آن.`,
+        detail: `بر اساس منبع: «پیچیدگی، امکان ارتکاب و تاثیر مخرب آن به مراتب بیشتر از نقل‌قول ناقص و تحریف است.» در این مغالطه ممکن است عین جمله بدون هیچ کم‌وکاستی نقل شود، اما ناقل با افزودن تفسیر نیت‌خوانانه یا مغرضانه، منظور گوینده را به سمتی دیگر هدایت می‌کند.`,
+        mechanism: `همیشه «آنچه گوینده دقیقاً گفته است» را از «برداشت و تفسیر گزارشگر درباره نیت گوینده» تفکیک کنید.`,
+        examples: [
+          `حدیث «یا عمار! تقتلک الفئة الباغیة» (ای عمار، تو را گروهی از افراد یاغی و سرکش می‌کشند) و تفسیرهای وارونه و مغایر با غرض پیامبر از آن در جنگ صفین.`,
+          `رییس کارخانه‌ای که بعضی کارگرانش را به بخشی از خط تولید که نیاز دارد منتقل می‌کند، ولی بقیه آن را چنین تفسیر می‌کنند که آن‌ها قرار است اخراج شوند.`
+        ]
+      },
+      {
+        id: `f-1-3-6`,
+        parentId: `sub-1-3`,
+        cat: 1,
+        level: 3,
+        num: `۶`,
+        title: `تأکید لفظی`,
+        shortDesc: `استنباط معنای خاص با تکیه بر یک واژه`,
+        concept: `تکیه و تأکید بر برخی الفاظ یک گزاره و استنباط معانی خاصی که مورد نظر گوینده آن نبوده است (گاهی این تأکید در گفتار یا متن تصریح نمی‌شود).`,
+        detail: `تغییر تکیه صدا یا برجسته‌کردن یک کلمه در جمله، مفهوم ضمنی جمله را به کلی عوض می‌کند و این توهم را می‌سازد که حکم شامل موارد غیرمذکور نیست یا نفیِ غیرمستقیم دیگران در آن نهفته است.`,
+        mechanism: `ببینید آیا گوینده واقعاً قید انحصاری به کار برده است یا استنباط شما فقط ناشی از تکیه‌گذاری روی یک کلمه خاص بوده است.`,
+        examples: [
+          `جمله «پیراهن مرا اطو کن»: تأکید بر «پیراهن» (به‌جای شلوار یا کت)، تأکید بر «مرا» (نه پیراهن خودت)، تأکید بر «اطو کن» (نه اینکه بشوریش).`,
+          `جمله «ما نباید به هموطنان خود دروغ بگوییم»: تأکید بر «هموطنان خود» (یعنی به بقیه مشکل ندارد!)؛ تأکید بر «دروغ بگوییم» (یعنی هر جنایت دیگری مجاز است!).`,
+          `آن‌ها معتقدند که انسان‌ها به طور برابر و مساوی «به دنیا می‌آیند»؛ لذا نباید حق رای برابر داشته باشند.`,
+          `مادر گفت به سوی پنجره «سنگ» پرتاب نکنیم (پس آجر اشکال ندارد!).`,
+          `مدیر گفت سعید دانش‌آموز درس‌خوانی است، پس حتماً حمید درس‌خوان نیست! (در حالی که تأکید تصریح نشده بود).`
+        ]
+      },
+
+      /* ================= CATEGORY 2: ادعای بدون استدلال ================= */
+      {
+        id: `cat-2`,
+        parentId: `root`,
+        cat: 2,
+        level: 1,
+        num: `۰۲`,
+        title: `ادعای بدون استدلال`,
+        shortDesc: `۱۸ ترفند قبولاندن ادعا بدون برهان`,
+        concept: `شخص ادعایی را مطرح می‌کند که برای آن دلیلی ندارد، اما به جای استدلال، از ترفندهایی استفاده می‌کند تا ادعای خود را به گونه‌ای به مخاطب بقبولاند.`,
+        detail: `در این دسته از مغالطات، مدعی هیچ برهان منطقی معتبری اقامه نمی‌کند؛ بلکه با بستن راه پرسش، متوسل‌شدن به جهل مخاطب، انداختن بار اثبات به دوش منتقد، تکرار، بار ارزشی کلمات، برانگیختن احساسات، تهدید، تطمیع یا استناد به افراد مشهور غیرمتخصص، ذهن مخاطب را تسلیم می‌کند.`,
+        mechanism: `پاسخ استاندارد به همه ۱۸ ترفند این دسته یک جمله است: «این‌ها انگیزه روانی یا فشار کلامی هستند؛ دلیل و شاهد منطقیِ مدعای شما چیست؟»`,
+        examples: [
+          `توسل به جهل: چون علمی درباره‌اش نشنیده‌ام پس خرافه است.`,
+          `توسل به احساسات: منحرف‌کردن بحث با طمع، کبر، لجاجت یا حسادت.`,
+          `توسل به مرجع کاذب: نظر سلبریتی‌ها درباره مسائل تخصصی خارج از رشته‌شان.`
+        ]
+      },
+      {
+        id: `f-2-1`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۱`,
+        title: `بستن راه استدلال`,
+        shortDesc: `سلب امکان نقد و مطالبه دلیل از مخاطب`,
+        concept: `ایجاد زمینه‌ای که مخاطبان مطالبه دلیل نکنند و امکان نقد ادعای موردنظر سلب شود.`,
+        detail: `در این مغالطه، گوینده پیشاپیش فضایی مقدس، تابو، فوری یا قطعی می‌سازد که پرسش‌کردن درباره ادعا نشانه بی‌ادبی، خیانت یا نادانی تلقی شود و مخاطب جرات درخواست برهان نداشته باشد.`,
+        mechanism: `به جای مرعوب شدن در برابر لحن قاطع یا هنجارشکن خوانده‌شدن، با آرامش یادآوری کنید که هر ادعای منطقی حق دارد و باید دلیل بپذیرد.`,
+        examples: [
+          `«هر کسی که اندکی دلسوزی داشته باشد اصلاً درباره درستی این تصمیم سوال نمی‌کند.»`,
+          `«این موضوع دیگر جای بحث و چون‌وچرا ندارد و زمان استدلال گذشته است.»`
+        ]
+      },
+      {
+        id: `f-2-2`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۲`,
+        title: `هر بچه‌مدرسه‌ای می‌داند`,
+        shortDesc: `القای بدیهی بودن ادعا برای تحقیر پرسشگر`,
+        concept: `القای این تصور که ادعای مطرح‌شده کاملاً بدیهی و پیش‌پاافتاده است تا مخاطب از پرسیدن دلیل آن خجالت بکشد و ساکت بماند.`,
+        detail: `این مغالطه نوعی فشار روانی بر عزت نفس شنونده است. گوینده به جای استدلال، موضوع مورد اختلاف را طوری جلوه می‌دهد که گویی نادانستن آن نشانه عقب‌ماندگی فکری است.`,
+        mechanism: `اگر ادعایی واقعاً بدیهی باشد، بیان دلیل ساده یا توضیح روشن آن نباید دشوار باشد. از گفتن «ممکن است من متوجه نشده باشم، دلیلش را توضیح دهید» نترسید.`,
+        examples: [
+          `«این که دیگر توضیح نمی‌خواهد، هر بچه‌مدرسه‌ای هم می‌داند که این طرح شکست می‌خورد!»`,
+          `«معلوم است که چنین است؛ مگر کسی هم هست که این چیزهای اولیه را نداند؟»`
+        ]
+      },
+      {
+        id: `f-2-3`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۳`,
+        title: `مسموم کردن چاه`,
+        shortDesc: `تخریب پیشینی مخالفان پیش از آغاز بحث`,
+        concept: `ارائه اطلاعات منفی، برچسب‌زنی یا تخریب اعتبار مخالفان احتمالی پیش از آنکه بحث آغاز شود، تا هر نقدی از سوی آنان از پیش بی‌اثر گردد.`,
+        detail: `نام این مغالطه از تاکتیک جنگی آلوده‌کردن چاه آب پیش از رسیدن دشمن گرفته شده است. مدعی کاری می‌کند که اگر کسی مخالفت کرد، مخاطبان بگویند «دیدی همان‌طور که گفتیم فقط افراد مغرض مخالف‌اند!»`,
+        mechanism: `مخاطب هوشیار برچسب‌های پیشینی را کنار می‌گذارد و محتوای نقد را مستقل از نیت منتسب به منتقد بررسی می‌کند.`,
+        examples: [
+          `«طرح ما بی‌نقص است و تنها کسانی با آن مخالفت می‌کنند که منافع شخصی‌شان به خطر افتاده است.»`,
+          `«پیش از شنیدن نظر منتقدان بدانید که آن‌ها همیشه دنبال سنگ‌اندازی بوده‌اند.»`
+        ]
+      },
+      {
+        id: `f-2-4`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۴`,
+        title: `تله‌گذاری`,
+        shortDesc: `پرسش یا جمله با پیش‌فرض اثبات‌نشده`,
+        concept: `طرح ادعا در قالب یک پرسش یا گزاره دوگزینه‌ای حاوی پیش‌فرض پنهان، به گونه‌ای که هر پاسخی (آری یا نه) به پذیرش ادعای اثبات‌نشده بینجامد.`,
+        detail: `در تله‌گذاری (مغالطه پرسش مرکب یا بارگذاری‌شده)، شخص به جای اثبات اصل مدعا، آن را به عنوان پیش‌فرض مسلم در دل سخن خود جا می‌گذارد و مخاطب را مجبور به انتخاب روی همان پیش‌فرض می‌کند.`,
+        mechanism: `تله را با رد پیش‌فرض پنهان خنثی کنید: نه آری بگویید نه نه؛ بلکه بگویید «خود پیش‌فرض سوال نادرست است».`,
+        examples: [
+          `«آیا هنوز به تقلب در کارهایت ادامه می‌دهی؟» (هم آری و هم نه، تقلب گذشته را می‌پذیرد).`,
+          `«چرا مدیریت شما باعث این همه خسارت شد؟» (پیش از اثبات اینکه خسارت ناشی از مدیریت بوده است).`
+        ]
+      },
+      {
+        id: `f-2-5`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۵`,
+        title: `توسل به جهل`,
+        shortDesc: `نتیجه‌گیری از نبود اطلاع به وجود یا عدم`,
+        concept: `وقتی بخواهیم از اطلاعات ناکافی و جهل خود نسبت به مسئله‌ای استفاده کنیم و از این طریق ثابت کنیم که ضد آن سخن صحیح است.`,
+        detail: `نبود دلیل یا نشنیدن دلیل بر یک مدعا، هرگز به معنای اثبات نادرستی آن یا درستی نقیض آن نیست. جهل ما درباره یک موضوع فقط نشان‌دهنده محدودیت دانش ماست، نه واقعیت عینی جهان.`,
+        mechanism: `«نبود شاهد» با «شاهد بر نبودن» یکی نیست. نتیجه منطقی نبود دلیل، توقف در قضاوت یا تحقیق بیشتر است، نه اثبات ضد ادعا.`,
+        examples: [
+          `«جن خرافه است... چون من هیچ مطلب علمی در موردش نشنیده‌ام.»`,
+          `«بنده به شانس معتقدم چون هیچ دلیلی برای رد آن پیدا نشده است.»`,
+          `«تا وقتی خدا را نبینم بر این باورم که خدایی وجود ندارد!»`
+        ]
+      },
+      {
+        id: `f-2-6`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۶`,
+        title: `طلب برهان از مخالفان`,
+        shortDesc: `انداختن بار اثبات به دوش شنونده`,
+        concept: `درخواست از مخاطبان مبنی بر این که اگر ادعای موردنظر را نمی‌پذیرید، پس بر ضد آن استدلال بیاورید!`,
+        detail: `طبق قاعده منطقی «البینة علی المدعی» (بار اثبات بر عهده مدعی است)، کسی که ادعایی مطرح می‌کند موظف است دلیل آن را بیاورد. جابه‌جا کردن بار اثبات و مطالبه دلیلِ رد از مخاطب، ترفندی برای فرار از ارائه دلیل است.`,
+        mechanism: `داستان ملانصرالدین و مرکز زمین نمونه کلاسیک این مغالطه است: ملا گفت مرکز زمین همین‌جاست که میخ چادر را کوبیده‌ام؛ هر کس باور ندارد متر بگیرد و اندازه بگیرد!`,
+        examples: [
+          `«ما برنامه خودمان را تنظیم کرده‌ایم، هرکس مخالفتی دارد دلیلش را بیان کند.»`,
+          `«تحلیل و پیش‌بینی من این است، اگر یک مثال نقض پیدا کردید من حرفم را پس می‌گیرم.»`,
+          `داستان ملانصرالدین و ادعای مرکز زمین بدون دلیل.`
+        ]
+      },
+      {
+        id: `f-2-7`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۷`,
+        title: `طرد شقوق دیگر`,
+        shortDesc: `اثبات مطلوبیت یک گزینه با عیب‌گویی از بقیه`,
+        concept: `با گفتن عیب حالت‌های دیگر، مطلوب بودن حالت مورد نظر را اثبات می‌کند (بدون آنکه صلاحیت خودِ حالت مورد نظر را ثابت کرده باشد).`,
+        detail: `نادرستی یا ناکارآمدی سه گزینه، به خودی خود گزینه چهارم را درست یا ممکن نمی‌کند؛ ممکن است گزینه چهارم نیز اشکال‌های جدی‌تری داشته باشد یا اساساً شقوق دیگری وجود داشته باشند که نادیده گرفته شده‌اند.`,
+        mechanism: `نقد گزینه‌های رقیب کافی نیست؛ گزینه پیشنهادی باید مستقلاً از نظر امکان، هزینه و کارآمدی بررسی و اثبات شود.`,
+        examples: [
+          `«باید گندم بکاری، چون سیب‌زمینی و پیاز و هویج اینجا رشد نمی‌کنه!» (ممکن است گندم هم رشد نکند یا محصول پنجمی مناسب باشد).`,
+          `«چهار راه‌حل پیش روی شماست؛ راه ۱ هزینه زیادی دارد. راه ۲ زمان‌بر و طولانی است. راه ۳ هم ضمانت اجرایی ندارد. ظاهراً راهی جز راه ۴ ندارید!»`,
+          `«در انتخابات تبلیغ قانونی است اما تخریب دیگر نامزدان غیرقانونی است.» (مثال تبیین حدود مشروعیت در تقابل شقوق).`
+        ]
+      },
+      {
+        id: `f-2-8`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۸`,
+        title: `تکرار`,
+        shortDesc: `تکرار ادعا به جای اقامه دلیل`,
+        concept: `تکرار پی‌درپی یک ادعا به جای ارائه استدلال برای اثبات آن.`,
+        detail: `در تبلیغات، جدل‌ها و بحث‌های روزمره، تکرار مکرر یک جمله این توهم روانی را در ذهن می‌سازد که موضوع قطعی و ثابت‌شده است؛ در حالی که تکرار صدباره یک ادعا هیچ ارزش منطقی بر آن نمی‌افزاید.`,
+        mechanism: `تعداد دفعات بیان یک گزاره معیار صدق آن نیست؛ از گوینده بخواهید به جای تکرار جمله قبلی، یک مقدمه و دلیل تازه بیاورد.`,
+        examples: [
+          `«چرا سنگ زدی؟» + «من نبودم!» − «همه دیدند تو بودی.» + «من نبودم!» − «از سمت تو اومد.» + «من نبودم!»`,
+          `تکرار شعارهای تبلیغاتی بدون ارائه گزارش عملکرد یا استدلال.`
+        ]
+      },
+      {
+        id: `f-2-9`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۹`,
+        title: `فضل‌فروشی`,
+        shortDesc: `مرعوب‌کردن با اصطلاحات پیچیده و پرطمطراق`,
+        concept: `استفاده از واژگان نامانوس، اصطلاحات فنی بی‌ربط، زبان لاتین یا عربی ثقیل و بیان پیچیده به جای دلیل روشن، تا مخاطب به دلیل نفهمیدن جرات مخالفت نکند.`,
+        detail: `وقتی ادعایی پشتوانه محکم ندارد، گاهی آن را در لفافه عبارات مبهم و شبه‌علمی می‌پیچند تا مخاطب مشکل را از فهم خود بداند و ادعا را بی‌بررسی بپذیرد.`,
+        mechanism: `از گوینده بخواهید ادعای خود را به زبان ساده، شفاف و قابل آزمایش بیان کند.`,
+        examples: [
+          `«بر اساس پارادایم‌های متافیزیکی و آنتولوژی ساختاری، روشن است که این تصمیم ناگزیر است.»`,
+          `پراکندن اصطلاحات تخصصی بی‌ربط در بحث‌های عمومی برای فرار از پاسخ به پرسش ساده.`
+        ]
+      },
+      {
+        id: `f-2-10`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۱۰`,
+        title: `کمیت‌گرایی`,
+        shortDesc: `تکیه بر عدد، اکثریت یا فراوانی به جای دلیل`,
+        concept: `استناد صرف به آمار، بزرگی عدد، شهرت فراگیر یا شمار موافقان برای اثبات درستی یک ادعای کیفی یا منطقی.`,
+        detail: `اگرچه کمیت و آمار در جای خود ارزشمندند، اما اکثریت یا حجم بالا به تنهایی جایگزین استدلال درباره صدق، کیفیت یا ارزش منطقی یک گزاره نمی‌شود.`,
+        mechanism: `بپرسید: «آیا این عدد و کثرت واقعاً دلیل درستیِ کیفیت یا صدق این مدعاست؟»`,
+        examples: [
+          `«این کتاب میلیون‌ها نسخه فروخته است، پس حتماً عمیق‌ترین و درست‌ترین تحلیل علمی را دارد.»`,
+          `«همه همسایه‌ها این کار را می‌کنند، پس کار درستی است.»`
+        ]
+      },
+      {
+        id: `f-2-11`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۱۱`,
+        title: `بار ارزشی کلمات`,
+        shortDesc: `هدایت قضاوت با واژه‌های احساسی و ارزشی`,
+        concept: `استفاده از کلماتی که بار عاطفی و ارزشی مثبت یا منفی دارند تا بدون ارائه دلیل، مخاطب نسبت به یک موضوع موضع موافق یا مخالف بگیرد.`,
+        detail: `دو واژه می‌توانند به یک واقعه واحد اشاره کنند، اما یکی تصویر ستایش‌آمیز و دیگری تصویر محکوم‌کننده بسازد. استفاده از صفات جهت‌دار جای قضاوت مستدل را می‌گیرد.`,
+        mechanism: `جمله را با واژه‌های خنثی و توصیفی بازنویسی کنید و ببینید آیا بدون صفت‌های هیجانی همچنان دلیلی در کار هست یا نه.`,
+        examples: [
+          `«لیبی فرماندهان جنگی خود را احضار کرد.» در برابر «آمریکا با مسئولین نیروهای دفاعی خود به مشورت پرداخت.»`,
+          `«من ثابت‌قدم و استوارم، شما لجوج و متعصب!»`,
+          `«حرف چه کسی را باور کنم؟ فرمایشات متین ایشان را که آرامش‌بخش و روح‌افزاست یا اراجیف کسی را که موجب تیرگی و آشفتگی روح انسان می‌شود؟»`
+        ]
+      },
+      {
+        id: `f-2-12`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۱۲`,
+        title: `توسل به احساسات`,
+        shortDesc: `تاثیر روانی و عاطفی برای انحراف از استدلال`,
+        concept: `تاثیر روانی بر مخاطب و استفاده از احساسات و عواطف برای منحرف کردن او از مقام استدلال.`,
+        detail: `در جزوه منطق، پنج ریشه اخلاقی و روانی برای ارتکاب و پذیرش این مغالطه برشمرده شده است که سبب می‌شوند انسان به جای پیروی از عقل و برهان، اسیر هیجان شود.`,
+        mechanism: `حس عاطفی برانگیخته‌شده را به رسمیت بشناسید، اما بررسی صدق و کذب مدعا را به فضای آرام و مستدل موکول کنید.`,
+        roots: [
+          `سودجویی و منفعت‌طلبی: داستان چاه آب علامه حلی`,
+          `کبر و غرور: فرعون و استدلال‌های حضرت موسی`,
+          `هوا و هوس نفسانی: عبادت شیطان`,
+          `تعصب و لجاجت: عرب جاهلی`,
+          `حسادت: حضرت یوسف و برادرانش`
+        ],
+        examples: [
+          `ماجرای چاه آب علامه حلی (برتری منفعت‌طلبی بر حکم واقعی).`,
+          `سرپیچی فرعون از برهان‌های روشن حضرت موسی به سبب کبر و غرور.`,
+          `رفتار برادران یوسف در اثر حسادت و تعصب جاهلی.`
+        ]
+      },
+      {
+        id: `f-2-13`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۱۳`,
+        title: `تهدید`,
+        shortDesc: `وادار کردن به پذیرش از راه ترس`,
+        concept: `اعمال فشار و تهدید به آسیب مالی، اجتماعی، شغلی یا جانی برای آنکه مخاطب ادعا را بپذیرد یا مخالفت نکند.`,
+        detail: `تهدید می‌تواند حداکثر «تسلیم عملی» یا «سکوت» ایجاد کند، اما هرگز دلیلی بر «درستی» یک گزاره نیست. ترس ربطی به منطق ندارد.`,
+        mechanism: `تفکیک بین «پیامد عملی مخالفت» و «حقیقت منطقی ادعا».`,
+        examples: [
+          `«اگر با این پیشنهاد موافقت نکنید، قراردادتان تمدید نخواهد شد.»`,
+          `«هر کس به این نظریه شک کند از گروه اخراج می‌شود.»`
+        ]
+      },
+      {
+        id: `f-2-14`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۱۴`,
+        title: `تطمیع`,
+        shortDesc: `قبولاندن ادعا با وعده پاداش و منفعت`,
+        concept: `ارائه وعده سود، پاداش، ارتقا یا امتیاز مادی و معنوی به مخاطب برای پذیرش ادعایی که دلیل منطقی ندارد.`,
+        detail: `تطمیع روی دیگر سکه تهدید است؛ هر دو به جای عقل مخاطب، نفع و ضرر شخصی او را هدف می‌گیرند تا بی‌دلیل تایید بگیرند.`,
+        mechanism: `بررسی اینکه اگر این پاداش در کار نبود، آیا خود ادعا دلیل مستقلی داشت یا خیر.`,
+        examples: [
+          `«اگر این گزارش را امضا و تایید کنی، پاداش پایان فصلت دو برابر می‌شود.»`,
+          `«به این روش رای بدهید تا امتیاز ویژه دریافت کنید.»`
+        ]
+      },
+      {
+        id: `f-2-15`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۱۵`,
+        title: `جلب ترحم`,
+        shortDesc: `بهره‌برداری از دلسوزی به جای برهان`,
+        concept: `برانگیختن حس ترحم، شفقت و دلسوزی شنونده برای پذیرش یک ادعا یا داوری، بدون ارائه دلیل مرتبط با موضوع.`,
+        detail: `اگرچه کمک و همدردی فضیلت اخلاقی است، اما دلسوزی برای وضعیت سخت یک فرد نمی‌تواند درستی یک نظریه علمی، بی‌گناهی در پرونده حقوقی، یا نمره قبولی در آزمون علمی را ثابت کند.`,
+        mechanism: `با حفظ احترام و همدلی انسانی، تصمیم‌گیری درباره صدق ادعا را بر پایه معیارهای مرتبط انجام دهید.`,
+        examples: [
+          `«استاد، اگر این درس را پاس نشوم تمام زحمات خانواده‌ام هدر می‌رود؛ پس پاسخ‌های من درست بوده است.»`,
+          `«با این همه بیماری و سختی که کشیده‌ام، چطور جرات می‌کنید بگویید ادعایم اشتباه است؟»`
+        ]
+      },
+      {
+        id: `f-2-16`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۱۶`,
+        title: `آرزواندیشی`,
+        shortDesc: `باور کردن ادعا صرفاً چون خوشایند است`,
+        concept: `پذیرفتن درستی یا نادرستی یک ادعا تنها به این دلیل که دوست داریم آن ادعا درست یا نادرست باشد، نه به دلیل شواهد واقعی.`,
+        detail: `آرزواندیشی یکی از رایج‌ترین سوگیری‌های انسانی است؛ ذهن ما تمایل دارد خبرهای دلپذیر را بدون سند بپذیرد و واقعیت‌های تلخ را انکار کند.`,
+        mechanism: `از خود بپرسید: «آیا شواهد عینی این حرف را تایید می‌کنند، یا فقط دلم می‌خواهد این‌طور باشد؟»`,
+        examples: [
+          `«این سرمایه‌گذاری قطعاً سودآور است؛ من خیلی به این پول نیاز دارم و محال است شکست بخورد.»`,
+          `«بیماری جدی نیست؛ خدا نکند مشکلی باشد، پس حتماً آزمایش اشتباه شده است.»`
+        ]
+      },
+      {
+        id: `f-2-17`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۱۷`,
+        title: `عوام‌فریبی`,
+        shortDesc: `سوارشدن بر هیجان، تعصب و باورهای توده‌ای`,
+        concept: `بهره‌گیری از شعارهای هیجانی، تعصبات جمعی و باورهای سطحی عمومی برای جلب تایید توده مردم بدون استدلال معتبر.`,
+        detail: `عوام‌فریب به جای تحلیل پیچیدگی‌های واقعی مسئله، پاسخ‌های ساده، هیجانی و دشمن‌تراشانه ارائه می‌دهد که احساسات جمعی را تحریک می‌کند.`,
+        mechanism: `پشت شعارهای پرشور به دنبال برنامه عملی، داده‌های دقیق و سازوکار اجرایی بگردید.`,
+        examples: [
+          `«ما تنها با یک تصمیم انقلابی و بدون هیچ هزینه‌ای همه مشکلات را یک‌شبه حل می‌کنیم!»`,
+          `تحریک احساسات عمومی علیه یک گروه برای پوشاندن ضعف‌های یک طرح.`
+        ]
+      },
+      {
+        id: `f-2-18`,
+        parentId: `cat-2`,
+        cat: 2,
+        level: 2,
+        num: `۱۸`,
+        title: `توسل به مرجع کاذب`,
+        shortDesc: `استناد به افراد مشهور خارج از تخصصشان`,
+        concept: `استفاده از نظر افراد مشهور در مورد موضوعاتی خارج از حوزه تخصصی آن‌ها.`,
+        detail: `مرجعیت علمی و تخصصی فقط در همان رشته‌ای معتبر است که فرد در آن پژوهش و تخصص دارد. استناد به نظر یک ورزشکار، بازیگر یا حتی یک دانشمند برجسته در موضوعی که در حوزه تخصص او نیست، فاقد ارزش استدلالی است.`,
+        mechanism: `دو شرط اعتبار مرجع: ۱. تخصص مستقیم در همان موضوع، ۲. وجود اجماع یا دلیل علمی پشت نظر او، نه صرف شهرت.`,
+        examples: [
+          `اثبات وجود یا عدم وجود خدا از نظر فیزیکدانان معاصر (خروج از مرز تخصصی فیزیک به فلسفه و الهیات).`,
+          `سلبریتی‌ها و بازیگران سینما که درباره اقتصاد، طب سنتی، واکسن یا مسائل کلان سیاسی نظر قطعی می‌دهند و نظرشان به عنوان دلیل نقل می‌شود.`
+        ]
+      },
+
+      /* ================= CATEGORY 3: مغالطات مقام نقد ================= */
+      {
+        id: `cat-3`,
+        parentId: `root`,
+        cat: 3,
+        level: 1,
+        num: `۰۳`,
+        title: `مغالطات مقام نقد`,
+        shortDesc: `۱۳ ترفند غیرمنطقی برای رد ادعا`,
+        concept: `همانطور که اثبات و نشان دادن درستی یک گزاره نیازمند دلیل است، ابطال و نشان دادن نادرستی آن نیز به دلیل نیاز دارد. اگر کسی با ادعایی مخالف باشد اما به جای برهان، به ترفندهای نادرست متوسل شود، مرتکب مغالطات مقام نقد شده است.`,
+        detail: `منتقدی که راه منطقی ابطال ادعا را نمی‌شناسد یا دلیلی ندارد، از اخلال در بیان گوینده (پارازیت)، انکار بی‌دلیل (تکذیب)، تحقیر سخن، حمله به گوینده (انگیزه و انگیخته)، ساختن نسخه ضعیف از حرف طرف مقابل (پهلوان‌پنبه) یا اشتباه‌گرفتن رد دلیل با رد اصل مدعا استفاده می‌کند.`,
+        mechanism: `یک نقد منطقی معتبر باید مستقیم به «مدعای اصلی» و «دلایل اصلی» گوینده بپردازد، نه به حاشیه، مثال فرعی، لحن یا شخصیت او.`,
+        examples: [
+          `پهلوان‌پنبه: تحریف نظر طرف مقابل به یک حرف خنده‌دار و کوبیدن همان.`,
+          `منشا: رد یک ایده خوب تنها به خاطر اینکه اول بار شخصی بدنام آن را گفته است.`,
+          `رد دلیل به جای رد ادعا: اشتباه‌بودن دلیل دلیلِ نادرستیِ اصل ادعا نیست.`
+        ]
+      },
+      {
+        id: `f-3-1`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۱`,
+        title: `پارازیت`,
+        shortDesc: `ایجاد وقفه و مانع در رسیدن سخن`,
+        concept: `ایجاد وقفه در ارائه یک سخن، یا ایجاد مانع در رسیدن آن به مخاطب.`,
+        detail: `وقتی منتقد نمی‌خواهد شنوندگان استدلال کامل گوینده را بشنوند یا می‌خواهد تمرکز گوینده را بر هم بزند، با قطع‌کردن مکرر حرف، شوخی‌های میان‌کلامی، تظاهر به قطعی صدا یا سر و صدا مانع شنیده‌شدن استدلال می‌شود.`,
+        mechanism: `نشانه‌گذاری این رفتار با عبارت «لطفاً اجازه بدهید استدلال کامل بیان شود و سپس نقد کنید».`,
+        examples: [
+          `«ببخشید شکر میان کلامتان...» (قطع کردن وسط استدلال حساس).`,
+          `«ببخشید، من یک لحظه می‌روم دستشویی...» (ترک بحث دقیقاً در لحظه اوج استدلال).`,
+          `«الو؟ عه عه قطع و وصل میشه... صدا نمیاد!!!»`
+        ]
+      },
+      {
+        id: `f-3-2`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۲`,
+        title: `حرف شما مبهم است`,
+        shortDesc: `مبهم و نامفهوم جلوه‌دادن یک سخن روشن`,
+        concept: `مبهم و نامفهوم شمردن یک سخن به جای پاسخ‌گویی به محتوای آن.`,
+        detail: `هرچند گاهی یک متن واقعاً مبهم است، اما منتقد مغالطه‌کار سخنی را که کاملاً روشن و قابل فهم است «گنگ و نارسا» اعلام می‌کند تا از زیر بار نقد مستدل شانه خالی کند یا سخن گوینده را بی‌ارزش جلوه دهد.`,
+        mechanism: `از منتقد بخواهید دقیقاً مشخص کند کدام واژه یا کدام بند از سخن مبهم است تا همان بخش توضیح داده شود.`,
+        examples: [
+          `«حرفتو نمی‌فهمم! چی میگی؟»`,
+          `«منظورت از فلان کلمه چی بود؟» (پرسش‌های فرسایشی روی کلمات واضح).`,
+          `«در مورد طرحی که ارائه کردید واقعیت این است که خیلی مبهم و نارسا بود و من نمی‌توانم درباره آن اظهار نظر کنم.»`
+        ]
+      },
+      {
+        id: `f-3-3`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۳`,
+        title: `تکذیب`,
+        shortDesc: `دروغ‌شمردن سخن بدون ارائه دلیل`,
+        concept: `دروغ و غیرواقعی شمردن یک سخن بدون ارائه مدرک یا دلیل ابطال.`,
+        detail: `تکذیب کردن و برچسب «دروغ محض» زدن به یک گزارش یا ادعا، هیچ برهانی به همراه ندارد. همان‌طور که مدعی برای اثبات نیاز به شاهد دارد، منکر نیز برای برچسب دروغ زدن باید شاهد متقابل بیاورد.`,
+        mechanism: `یادآوری اینکه «گفتن اینکه دروغ است، خودش یک ادعاست و دلیل می‌خواهد».`,
+        examples: [
+          `«حرفی که می‌زنی دروغه!!!»`,
+          `«خبرنگار این روزنامه مدعی است خودش آن صحنه را دیده، اما این یک دروغ محض است!»`,
+          `«عجیب است که عده‌ای به طی‌الارض اعتقاد دارند؛ این مطلب حاصل توهم یا دروغ‌پردازی عده‌ای شیاد است!»`
+        ]
+      },
+      {
+        id: `f-3-4`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۴`,
+        title: `این که چیزی نیست`,
+        shortDesc: `پیش‌پاافتاده جلوه‌دادن یک سخن مهم`,
+        concept: `ساده، تکراری و پیش‌پاافتاده جلوه دادن یک سخن یا استدلال، به جای بررسی درستی یا نادرستی آن.`,
+        detail: `گاهی یک استدلال درست و تعیین‌کننده است، اما منتقد برای کاستن از تاثیر روانی آن بر مخاطبان، طوری وانمود می‌کند که گوینده چیز تازه‌ای نگفته و وقت جلسه را تلف کرده است.`,
+        mechanism: `حتى اگر نکته‌ای ساده باشد، باز هم باید پرسید: «آیا درست است و به نتیجه می‌انجامد یا نه؟»`,
+        examples: [
+          `«شما که چیز خاصی نگفتید!»`,
+          `«الکی وقت جلسه را گرفتید و حرف مهمی نزدید!»`
+        ]
+      },
+      {
+        id: `f-3-5`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۵`,
+        title: `این که مغالطه است`,
+        shortDesc: `برچسب زدنِ مغالطه بدون تبیین خطا`,
+        concept: `نادرست و مغالطه‌آمیز شمردن یک سخن بدون نشان دادن ساختار خطای منطقی آن.`,
+        detail: `خودِ واژه «مغالطه» گاهی به سلاحی برای کوبیدن حریف تبدیل می‌شود! منتقد بدون اینکه توضیح دهد کدام مقدمه باطل است یا کدام پیوند منطقی گسسته شده، صرفاً برچسب «مغالطه» یا «تناقض» می‌زند.`,
+        mechanism: `از منتقد بپرسید: «دقیقاً نام این مغالطه چیست و در کدام بخش از جمله من رخ داده است؟»`,
+        examples: [
+          `«شما چون معلم منطق هستید خوب بلدید مغالطه کنید، مثل همین الان!»`,
+          `«شما در مقاله خود مرتکب تناقض‌گویی‌های عجیبی شده‌اید!» (بدون ذکر دو جمله متناقض).`
+        ]
+      },
+      {
+        id: `f-3-6`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۶`,
+        title: `بهانه`,
+        shortDesc: `رد ادعا به خاطر اشکالات جزئی و حاشیه‌ای`,
+        concept: `رد یک ادعا یا پیشنهاد به دلیل اشکالات جزئی، بعید یا پیش‌پاافتاده.`,
+        detail: `در مغالطه بهانه، منتقد به جای ارزیابی اصل طرح و فواید یا دلایل اصلی آن، به یک مشکل کوچک یا احتمال خیلی نادر چنگ می‌زند تا کل موضوع را رد کند.`,
+        mechanism: `مقایسه اهمیت بهانه مطرح‌شده با اصل موضوع و راه‌حل‌های ساده رفع آن جزئیات.`,
+        examples: [
+          `«بهم میگید بیام اردو؛ اگه بیام و در نبودم خونه‌مون آتیش گرفت چی؟»`,
+          `«ما نمی‌توانیم درس بخوانیم چون میز مطالعه مخصوص نداریم.»`
+        ]
+      },
+      {
+        id: `f-3-7`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۷`,
+        title: `انگیزه و انگیخته (توهین)`,
+        shortDesc: `نقد شخصیت گوینده به جای نقد گفتار`,
+        concept: `به جای نقد گفتار، به نقد گوینده پرداختن و نقاط ضعف شخصی، طبقاتی یا جناحی او را بیان کردن.`,
+        detail: `یک جمله درست، حتی اگر از زبان فردی با سوابق بد یا وابسته به یک جناح بیان شود، همچنان درست است؛ و برعکس. حمله به گوینده (مغالطه شخص‌ستیز یا <bdi dir="ltr">Ad Hominem</bdi>) در مقام نقد سخن هیچ ارزش منطقی ندارد.`,
+        mechanism: `جدا کردن «شخصیت و انگیزه گوینده» از «اعتبار منطقی سخن او».`,
+        examples: [
+          `«هگل در طبقه مرفه جامعه بود و حرف‌هایش مزخرف است.»`,
+          `«پیشنهادشان را نمی‌پذیرم چون می‌دانم متاثر از فلان جناح هستند.»`,
+          `«این مقاله ارزش خواندن ندارد، نویسنده آن چندبار به جرم دزدی دستگیر شده است.»`
+        ]
+      },
+      {
+        id: `f-3-8`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۸`,
+        title: `منشا`,
+        shortDesc: `رد موضوع به دلیل خاستگاه تاریخی بدنام`,
+        concept: `اشاره به اینکه سرچشمه و اصل و اساس موضوع مورد نقد، شخصیت یا جریان مذمومی بوده است و نتیجه‌گیری نادرست به بطلان خود موضوع.`,
+        detail: `خاستگاه یک نظریه یا رسم (مغالطه تبارشناختی) لزوماً تعیین‌کننده درستی یا نادرستی فعلی آن نیست. ممکن است شخصی بدنام حرف درستی زده یا اقدام کارآمدی انجام داده باشد.`,
+        mechanism: `ارزیابی خودِ ایده بر پایه شواهد امروزی، مستقل از اینکه نخستین بار چه کسی آن را مطرح کرده است.`,
+        examples: [
+          `«موسولینی اولین کسی بود که دستور داد قطارها سروقت حرکت کنند (پس نگو قطارها سروقت حرکت کنند!).»`,
+          `«مسائل ژنتیک بد است؛ اولین نفر هیتلر سعی کرد در این زمینه ورود کند.»`
+        ]
+      },
+      {
+        id: `f-3-9`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۹`,
+        title: `پهلوان‌پنبه`,
+        shortDesc: `تحریف و تضعیف ادعا برای نقد آسان‌تر`,
+        concept: `ترسیم یک ادعای ضعیف، اغراق‌شده یا غیرواقعی به جای ادعای اصلی طرف مقابل و سپس نقد و رد آن.`,
+        detail: `چون کوبیدن یک «پهلوان‌پنبه» (مترسک) بسیار آسان‌تر از روبه‌رو شدن با حریف واقعی است، منتقد نظر طرف مقابل را به شکل کاریکاتوری و ساده‌لوحانه بازگو می‌کند و سپس به آسانی ردش می‌کند.`,
+        mechanism: `بررسی کنید آیا منتقد دقیقاً همان چیزی را نقد می‌کند که گوینده گفته است، یا نسخه تحریف‌شده و ضعیف‌تر آن را؟`,
+        examples: [
+          `در واکنش به طرح کمک مالی محدود یا انتقاد از مالیات: «او فکر می‌کند مردم روی گنج نشسته‌اند!»`,
+          `«اگر بخواهیم به فطرت معتقد باشیم باید بگوییم دانش یک کودک با یک دانشمند یکسان است!» (تحریف نظریه فطرت به برابری دانش اکتسابی).`
+        ]
+      },
+      {
+        id: `f-3-10`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۱۰`,
+        title: `کامل نامیسر`,
+        shortDesc: `رد راه‌حل موجود در مقایسه با ایده‌آل محال`,
+        concept: `رد همه راه‌حل‌های موجود یا مقایسه کردن یک گزینه واقعی با یک راه‌حل ایده‌آل و دست‌نیافتنی.`,
+        detail: `هیچ راه‌حل واقعی در زندگی بشر صددرصد بی‌نقص نیست. رد یک گزینه به صرف داشتن عیب یا کامل‌نبودن، در حالی که جایگزین بهتری در دسترس نیست، به فلج‌شدن تصمیم‌گیری می‌انجامد.`,
+        mechanism: `مقایسه راه‌حل پیشنهادی با «بهترین گزینه عملی موجود»، نه با «مدینه فاضله خیالی».`,
+        examples: [
+          `«من به هیچ کاندیدی رای نمی‌دهم چون هیچ‌کدام خوب نیستند.» (سوال کتاب: اگر غذایت کامل و بی‌نقص نباشد چیکار می‌کنی؟)`,
+          `«این دارو عوارض زیادی دارد و باید ممنوع شود.» (در حالی که جایگزینی برای درمان بیماری موجود نیست!).`
+        ]
+      },
+      {
+        id: `f-3-11`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۱۱`,
+        title: `ارزیابی یک‌طرفه`,
+        shortDesc: `دیدن تنها نقاط ضعف یا تنها نقاط قوت`,
+        concept: `تنها به نقاط ضعف موضوعی اشاره کردن و نادرستی کل آن را نتیجه گرفتن، یا برعکس، تنها نقاط مثبت را دیدن و درستی کل آن را نتیجه گرفتن.`,
+        detail: `قضاوت منطقی نیازمند سنجش ترازوی هزینه‌ها و فایده‌ها (مزایا و معایب) در کنار هم است. بزرگ‌کردن یک سمت ترازو و نادیده‌گرفتن سمت دیگر به تصمیم غلط می‌انجامد.`,
+        mechanism: `تهیه جدول دو ستونه مزایا و معایب پیش از صدور حکم نهایی درباره هر پدیده.`,
+        examples: [
+          `«تحمل سختی‌های ازدواج را نداری؛ خرج زیاد، وقت کم، مسئولیت و... سمتش نرو!» (نادیده‌گرفتن تمام آرامش‌ها و دستاوردهای ازدواج).`,
+          `«خانه بزرگ فلان ویژگی‌های مثبت را دارد، حتماً باید خانه بزرگ گرفت!» (نادیده‌گرفتن هزینه، نظافت، بدهی و...).`
+        ]
+      },
+      {
+        id: `f-3-12`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۱۲`,
+        title: `رد دلیل به جای رد ادعا`,
+        shortDesc: `نتیجه‌گرفتن بطلان ادعا از نادرستی دلیلش`,
+        concept: `از اینکه دلیل یک ادعا نادرست است، نادرستی خود آن ادعا را نتیجه گرفتن.`,
+        detail: `یک ادعای درست ممکن است با یک دلیل ضعیف یا اشتباه بیان شود. ابطال دلیلِ گوینده فقط نشان می‌دهد که «این دلیل نتوانست مدعا را ثابت کند»، نه اینکه «خودِ مدعا باطل است».`,
+        mechanism: `مرز میان «اثبات‌نشدن یک گزاره» و «ابطال‌شدن آن گزاره» را حفظ کنید.`,
+        examples: [
+          `اثبات وجود خدا با دلایل اشتباه، و سپس رد وجود خدا به واسطه رد دلایل اشتباه آن.`,
+          `«همه حتماً باید ۷:۳۰ مدرسه باشید، صبحگاه هم هست.» + «صبحگاه نمیریم هیچ‌وقت، پس نباید ۷:۳۰ بیاییم!»`
+        ]
+      },
+      {
+        id: `f-3-13`,
+        parentId: `cat-3`,
+        cat: 3,
+        level: 2,
+        num: `۱۳`,
+        title: `مناقشه در مثال`,
+        shortDesc: `تردید در مثال‌های فرعی به جای رد مدعا`,
+        concept: `به جای رد اصل ادعا و دلایل آن، در مثال‌ها و مصادیق ذکرشده تردید و مناقشه کردن.`,
+        detail: `مثال برای «تقریب ذهن» و «توضیح» آورده می‌شود، نه به عنوان پایه اصلی استدلال (مگر در استقراء ناقص تک‌نمونه‌ای). بنابراین اگر یک مثال اشتباه یا قابل مناقشه باشد، اصل نظریه یا تحقیق علمی به خودی خود باطل نمی‌شود.`,
+        mechanism: `بپرسید: «فرض کنیم این مثال را کنار بگذاریم؛ آیا اصل ادعا و شواهد اصلی آن را نقد کرده‌اید؟»`,
+        examples: [
+          `«من رو به جرم شکارچی حرفه‌ای گرفتن ولی روباهی که زدم قبل از تیر من خودش مرده بود!»`,
+          `«تحقیقات جامعه‌شناسی نشان می‌دهد نسل امروزی بی‌ادب شده‌اند. اتفاقاً دیروز پسر همسایه به من تنه زد و حتی عذرخواهی نکرد و رفت!» + «تو نشنیدی، من شاهدم که او عجله داشت و سریعاً ببخشید گفت و رفت؛ فکر می‌کنم تحقیقات اشتباه بوده!»`
+        ]
+      },
+
+      /* ================= CATEGORY 4: مغالطات مقام دفاع ================= */
+      {
+        id: `cat-4`,
+        parentId: `root`,
+        cat: 4,
+        level: 1,
+        num: `۰۴`,
+        title: `مغالطات مقام دفاع`,
+        shortDesc: `۱۰ شیوه فرار از پاسخ‌گویی به نقد`,
+        concept: `مواجهه غیرمنطقی در پاسخ‌گویی به اشکالات و انتقادهای دیگران، موجب ارتکاب این مغالطات می‌شود.`,
+        detail: `وقتی ادعا یا رفتار کسی به درستی مورد نقد قرار می‌گیرد، پاسخ منطقی یا پذیرش خطاست یا ارائه دلیل متقابل. اما مدافع مغالطه‌کار برای آنکه شکست را نپذیرد، بحث را منحرف می‌کند، شوخی می‌سازد، تعریف را تغییر می‌دهد، موضع عوض می‌کند، طلب استثنا می‌کند یا به منتقد می‌گوید «خودت هم همین‌طور هستی».`,
+        mechanism: `در مواجهه با پاسخ مدافع، همیشه از خود بپرسید: «آیا این پاسخ مستقیماً به اشکال اصلی من جواب داد، یا موضوع، تعریف یا معیار قضاوت را عوض کرد؟»`,
+        examples: [
+          `تغییر موضع: تفکیک میان اظهارنظر عادی در جلسه عمومی و نظر کارشناسی پس از لو رفتن خطا.`,
+          `تبعیض‌طلبی: انتظار استثناشدن از یک قانون عمومی برای خود.`,
+          `رها نکردن پیش‌فرض: داوری درباره حقایق بر پایه تعصب و پیش‌داوری قبلی.`
+        ]
+      },
+      {
+        id: `f-4-1`,
+        parentId: `cat-4`,
+        cat: 4,
+        level: 2,
+        num: `۱`,
+        title: `نکته انحرافی`,
+        shortDesc: `پرت‌کردن حواس بحث به موضوعی بی‌ربط`,
+        concept: `منحرف کردن مسیر بحث از نقد اصلی به یک موضوع فرعی، جذاب یا حساسیت‌برانگیز ولی نامربوط، برای فرار از پاسخ‌گویی.`,
+        detail: `این مغالطه به «شاه‌ماهی قرمز» (<bdi dir="ltr">Red Herring</bdi>) نیز مشهور است. مدافع به جای پاسخ به پرسش سخت، موضوع تازه‌ای وسط می‌کشد که توجه همه را به سمت خود جلب کند و پرسش اصلی به فراموشی سپرده شود.`,
+        mechanism: `موضوع فرعی را یادداشت کنید و بحث را به اصل سوال برگردانید: «پاسخ این نکته بماند برای بعد؛ جواب اشکال اول چه شد؟»`,
+        examples: [
+          `در پاسخ به سوال درباره تاخیر در تحویل پروژه: «شما اصلاً دیده‌اید که همکاران ما چقدر شبانه‌روز زحمت می‌کشند و قدرشان دانسته نمی‌شود؟»`,
+          `تغییر دادن بحث گرانی یک کالا به مقایسه زیبایی بسته‌بندی آن.`
+        ]
+      },
+      {
+        id: `f-4-2`,
+        parentId: `cat-4`,
+        cat: 4,
+        level: 2,
+        num: `۲`,
+        title: `شوخی بی‌ربط`,
+        shortDesc: `پاسخ طنزآمیز برای گریز از نقد جدی`,
+        concept: `پاسخ‌دادن به یک انتقاد جدی و مستدل با مزاح، طنز یا تمسخر برای سبک جلوه‌دادن اشکال و فرار از پاسخ منطقی.`,
+        detail: `خنداندن جمع باعث می‌شود فضای جدی نقد بشکند و اگر منتقد دوباره پیگیری کند، متهم به بی‌حوصلگی یا جدیت بیش از حد شود؛ در حالی که اصل اشکال بی‌پاسخ مانده است.`,
+        mechanism: `لبخند زدن به شوخی و سپس تکرار آرام و محترمانه پرسش اصلی.`,
+        examples: [
+          `منتقد: «بودجه این بخش با اعداد گزارش قبلی نمی‌خواند.» مدافع: «ای بابا، شما هم مثل معلم ریاضی دوران دبیرستان ما گیر می‌دهید! بیایید چای بخوریم.»`,
+          `پاسخ طنزآلود در مناظره به یک آمار دقیق برای خنداندن مخاطبان.`
+        ]
+      },
+      {
+        id: `f-4-3`,
+        parentId: `cat-4`,
+        cat: 4,
+        level: 2,
+        num: `۳`,
+        title: `توسل به واژه‌های مبهم`,
+        shortDesc: `پاسخ کلی و چندپهلو برای مصون‌ماندن از نقد`,
+        concept: `پناه بردن به کلمات کلی، کش‌دار و چندپهلو هنگام دفاع از ادعا، به طوری که منتقد نتواند نقطه دقیقی را برای ابطال پیدا کند.`,
+        detail: `وقتی ادعای صریح زیر سوال می‌رود، مدافع با کلمات مبهمی مانند «شرایط ویژه»، «مدیریت هوشمندانه» یا «عوامل خاص» پاسخی می‌دهد که در ظاهر پرمعناست اما هیچ تعهد قابل سنجشی ایجاد نمی‌کند.`,
+        mechanism: `درخواست تعریف عملیاتی و روشن از عبارات دفاعیه.`,
+        examples: [
+          `«شکست نخوردیم، بلکه وارد فاز نوینی از بازآرایی راهبردی با ملاحظات بومی شده‌ایم.»`,
+          `«کارها در چارچوب مصلحت کلی و با نگاه متوازن پیش می‌رود.»`
+        ]
+      },
+      {
+        id: `f-4-4`,
+        parentId: `cat-4`,
+        cat: 4,
+        level: 2,
+        num: `۴`,
+        title: `تغییر تعریف`,
+        shortDesc: `تغییر محدوده اصطلاح پس از ورود نقد`,
+        concept: `تغییر دادن تعریف یا دایره شمول یک واژه پس از آنکه مثال نقض یا اشکال وارد شد، به گونه‌ای که مدعای اولیه با تعریف جدید همچنان ظاهراً درست بماند.`,
+        detail: `در این مغالطه (معروف به «اسکاتلندی واقعی نیست»)، گوینده پس از دیدن مورد نقض، شرط تازه‌ای به تعریف کلمه می‌افزاید تا مورد نقض را از دایره بحث بیرون بیندازد.`,
+        mechanism: `تاکید بر ثبات تعریف واژه‌ها از ابتدا تا پایان گفت‌وگو.`,
+        examples: [
+          `«همه هنرمندان واقعی از این اثر لذت می‌برند.» + «ولی فلان نقاش مشهور خوشش نیامد!» ← «او که اصلاً هنرمند واقعی نیست!»`,
+          `تغییر معنای «تورم» یا «بیکاری» در وسط مناظره برای دفاع از آمار اعلام‌شده.`
+        ]
+      },
+      {
+        id: `f-4-5`,
+        parentId: `cat-4`,
+        cat: 4,
+        level: 2,
+        num: `۵`,
+        title: `تغییر موضع`,
+        shortDesc: `عوض‌کردن موضع برای نپذیرفتن خطای قبلی`,
+        concept: `در این مغالطه پس از آشکار شدن خطای یک ادعا، شخص برای این که به آن خطا اعتراف نکند، از موضع جدیدی وارد می‌شود.`,
+        detail: `شخص به جای پذیرش صادقانه اشتباه گذشته خود، بهانه‌های موقعیتی (مثل عمومی‌بودن جلسه یا تغییر شرایط بیرونی) را دستاویز قرار می‌دهد تا نشان دهد هرگز خطا نکرده و حرف جدیدش در ادامه همان موضع درست بوده است.`,
+        mechanism: `یادآوری اینکه تفاوت شرایط یا نوع جلسه، درستی یا نادرستی تحلیل فنی قبلی را تغییر نمی‌دهد؛ شهامت پذیرش خطا نشانه صداقت علمی است.`,
+        examples: [
+          `«چون آن جلسه یک جلسه عمومی بود، من به عنوان یک شخص عادی اظهار نظر کردم و گفتم این طرح، طرح بدی نیست؛ اما اگر بخواهیم برخورد کارشناسانه داشته باشیم، همان طور که آقایان فرمودند نقاط ضعف این طرح خیلی زیاد است.»`,
+          `«توجه داشته باشید که آنچه ما در سال گذشته گفتیم در دورانی بود که این دو حزب ائتلاف نکرده بودند و در صورت عدم ائتلاف آن‌ها کماکان وعده ما پابرجا باقی می‌ماند، اما در شرایط جدید همه چیز عوض شده است.»`
+        ]
+      },
+      {
+        id: `f-4-6`,
+        parentId: `cat-4`,
+        cat: 4,
+        level: 2,
+        num: `۶`,
+        title: `استثنای قابل چشم‌پوشی`,
+        shortDesc: `نادیده‌گرفتن موارد نقض به عنوان استثنا`,
+        concept: `بی‌اهمیت جلوه دادن موارد نقض جدی یک ادعا با این توجیه که آن‌ها صرفاً استثناهای جزئی و قابل چشم‌پوشی هستند.`,
+        detail: `وقتی گوینده ادعای کلی «همه» یا «همیشه» کرده است، حتی یک مورد نقض واقعی حکم کلی او را باطل می‌کند؛ اما او برای دفاع از حکم کلی، موارد نقض متعدد را استثنای بی‌اهمیت می‌نامد.`,
+        mechanism: `اگر قانون یا قاعده استثناهای جدی دارد، باید اصل ادعا اصلاح و محدود شود، نه اینکه شواهد نقض‌کننده نادیده گرفته شوند.`,
+        examples: [
+          `«تمام محصولات ما بدون کوچک‌ترین تاخیر به دست مشتری می‌رسند؛ آن ۵۰ مورد تاخیر ماه گذشته استثنای قابل چشم‌پوشی است.»`,
+          `نادیده‌گرفتن عوارض شدید در چند بیمار به عنوان استثنای بی‌ارزش.`
+        ]
+      },
+      {
+        id: `f-4-7`,
+        parentId: `cat-4`,
+        cat: 4,
+        level: 2,
+        num: `۷`,
+        title: `خودت هم`,
+        shortDesc: `پاسخ به نقد با متهم کردن منتقد`,
+        concept: `پاسخ دادن به انتقاد با اشاره به اینکه خودِ منتقد نیز مرتکب همان خطا یا رفتار شده یا می‌شود (<bdi dir="ltr">Tu Quoque</bdi>).`,
+        detail: `حتی اگر منتقد خود نیز آن خطا را انجام دهد، این واقعیت خطای شخص مدافع را درست نمی‌کند! نادرستی رفتار منتقد فقط نشان‌دهنده تناقض عملی خود اوست، نه بی‌عیب بودن عمل یا ادعای مدافع.`,
+        mechanism: `«دو غلط، یک درست نمی‌سازد.» رفتار منتقد را به عنوان بحثی جداگانه بگذارید و پاسخ اصل اشکال را بخواهید.`,
+        examples: [
+          `پدر به پسر می‌گوید سیگار نکش چون برای سلامتی مضر است؛ پسر پاسخ می‌دهد: «خودت هم که می‌کشی!» (ضرر سیگار با کشیدن پدر از بین نمی‌رود).`,
+          `در پاسخ به نقد تخلف مالی یک مدیر: «مدیران دوره قبل هم که همین کار را می‌کردند!»`
+        ]
+      },
+      {
+        id: `f-4-8`,
+        parentId: `cat-4`,
+        cat: 4,
+        level: 2,
+        num: `۸`,
+        title: `تبعیض‌طلبی`,
+        shortDesc: `توقع استثنا شدن از قانون کلی برای خود`,
+        concept: `وقتی کسی انتظار داشته باشد رفتار و گفتار او با معیاری متفاوت با دیگران مورد قضاوت قرار گیرد. به عبارت دیگر، توقع دارد که او از یک قانون کلی استثنا شود و با او به نظر حمایت رفتار شود.`,
+        detail: `در این مغالطه، فرد اصل قانون اخلاقی یا منطقی را برای همه انسان‌ها قبول دارد، اما هنگام رسیدن نوبت به خودش با توسل به شغل، جایگاه، نیت خیر یا شرایط خاص، توقع معافیت و معیار دوگانه دارد.`,
+        mechanism: `اعمال قاعده جهان‌شمول‌پذیری: «آیا حاضرید همین استثنا برای رقیب یا دیگر افراد هم لحاظ شود؟»`,
+        examples: [
+          `«با ما به از آن باش که با خلق جهانی!» (در حالی که همه خلق جهان همین اعتقاد و توقع را دارند!).`,
+          `«اگرچه به طور کلی درست است که نباید در زندگی شخصی افراد دخالت کرد، اما این مسئله را بر من به عنوان یک خبرنگار خرده نگیرید.»`
+        ]
+      },
+      {
+        id: `f-4-9`,
+        parentId: `cat-4`,
+        cat: 4,
+        level: 2,
+        num: `۹`,
+        title: `رها نکردن پیش‌فرض`,
+        shortDesc: `داوری درباره حقایق بر پایه پیش‌داوری قبلی`,
+        concept: `وقایع و حقایق، پیش‌فرض‌ها و پیش‌داوری‌های ما را اصلاح می‌کنند؛ حال اگر کسی مبنای قضاوت خود را پیش‌فرض‌هایش قرار دهد و آن‌ها را ملاک قبول یا رد حقایق خارجی بداند، مرتکب این مغالطه شده است.`,
+        detail: `روش علمی و منطقی اقتضا می‌کند که اگر با حقیقتی روبه‌رو شدیم که با پیش‌فرض‌های ما مغایرت داشت، به تصحیح پیش‌فرض‌های خود بپردازیم و آن‌ها را مطابق حقیقت بسازیم. در رها نکردن پیش‌فرض، فرد برعکس عمل می‌کند و واقعیت عینی را به صرف مغایرت با ذهنیت قبلی خود رد می‌کند.`,
+        mechanism: `آمادگی فکری برای اصلاح فرضیه در برابر شواهد عینی، مرز میان تفکر منطقی و تعصب خشک است.`,
+        examples: [
+          `رد کردن نتایج یک آزمایش دقیق و تکرارپذیر صرفاً به این دلیل که «در کتاب‌های قدیمی یا باور قبلی ما این‌طور نبوده است».`,
+          `قضاوت همیشگی درباره یک فرد بر اساس تصویر ذهنی نخستین، حتی پس از دیدن شواهد روشن بر تغییر یا بی‌گناهی او.`
+        ]
+      },
+      {
+        id: `f-4-10`,
+        parentId: `cat-4`,
+        cat: 4,
+        level: 2,
+        num: `۱۰`,
+        title: `البته، اما`,
+        shortDesc: `تایید ظاهری نقد و خنثی‌سازی کامل آن`,
+        concept: `پذیرفتن ظاهری درستی انتقاد در جمله نخست با قید «البته»، و سپس خنثی‌کردن کامل نتیجه آن با کلمه «اما» بدون ارائه پاسخ واقعی.`,
+        detail: `این ترفند لحنی بسیار مودبانه و منطقی به نظر می‌رسد؛ مدافع نشان می‌دهد حرف طرف مقابل را شنیده و قبول دارد، اما با افزودن یک «اما» کلی یا بی‌ربط، عملاً همان موضع قبلی را بدون هیچ تغییری حفظ می‌کند.`,
+        mechanism: `دقت به جمله پس از «اما»: آیا واقعاً اشکال بخش «البته» را حل می‌کند یا فقط از کنار آن می‌گذرد؟`,
+        examples: [
+          `«البته درست است که این کار خلاف آیین‌نامه است، اما به هر حال باید این قرارداد امروز بسته شود.»`,
+          `«البته آمار شما نشان می‌دهد تلفات بالاست، اما روحیه همکاران ما عالی است!»`
+        ]
+      },
+
+      /* ================= CATEGORY 5: مغالطه در استدلال ================= */
+      {
+        id: `cat-5`,
+        parentId: `root`,
+        cat: 5,
+        level: 1,
+        num: `۰۵`,
+        title: `مغالطه در استدلال`,
+        shortDesc: `۶ شاخه کلاسیک خطای ساختار و محتوای برهان`,
+        concept: `شخص برای اثبات یا رد یک ادعا صورت استدلال می‌چیند (مقدمه و نتیجه)، اما به دلیل خطای صوری در چیدمان قیاس یا خطای مادّی در مقدمات و ربط منطقی، استدلال نامعتبر یا غیرمنتج است.`,
+        detail: `توجه مستند به منابع: در سرفصل فهرست ۵‌گانه جزوه منطق، «مغالطه در استدلال» به عنوان پنجمین دسته اصلی پس از چهار دسته نخست معرفی شده است (تصاویر تفصیلی این فصل در بریده‌های موجود نیستند). بر اساس ساختار منطق کاربردی و استدلالی، خطاهای درون استدلال در ۶ شاخه کلیدی زیر دسته‌بندی می‌شوند تا نقشه کامل مغالطات منطقی پوشش داده شود.`,
+        mechanism: `هر استدلال دو شرط صحت دارد: ۱. درستی تک‌تک مقدمات (صحت مادی)، ۲. معتبر بودن نتیجه از دل مقدمات (صحت صوری). نقض هر کدام، مغالطه در استدلال می‌سازد.`,
+        examples: [
+          `خطای صوری: مقدمات درست‌اند اما نتیجه منطقاً از آن‌ها بیرون نمی‌آید.`,
+          `تعمیم شتاب‌زده: نتیجه‌گیری کلی از روی چند مشاهده اندک و غیرمعرف.`,
+          `علت جعلی: تصور رابطه علیت صرفاً به خاطر هم‌زمانی یا توالی دو اتفاق.`
+        ]
+      },
+      {
+        id: `f-5-1`,
+        parentId: `cat-5`,
+        cat: 5,
+        level: 2,
+        num: `۱`,
+        title: `مغالطه صوری (خطا در صورت قیاس)`,
+        shortDesc: `ناهمخوانی ساختار استنتاج با قواعد منطق`,
+        concept: `استدلالی که حتی با فرض درست بودن همه مقدماتش، به دلیل رعایت نکردن قواعد صوری قیاس (مانند عدم تکرار حد وسط یا خطا در استنتاج شرطی)، نتیجه‌گیری آن نامعتبر است.`,
+        detail: `برای نمونه در قیاس شرطی، از درستی تالی نمی‌توان درستی مقدم را نتیجه گرفت (مغالطه تصدیق تالی)، و از نادرستی مقدم نمی‌توان نادرستی تالی را استنتاج کرد (مغالطه انکار مقدم).`,
+        mechanism: `بررسی ساختار انتزاعی استدلال (<bdi dir="ltr">اگر الف آنگاه ب</bdi>) مستقل از محتوای واژه‌ها، خطای صوری را فوراً آشکار می‌کند.`,
+        examples: [
+          `«اگر باران ببارد خیابان خیس می‌شود؛ خیابان خیس است؛ پس حتماً باران باریده است» (شاید ماشین آب‌پاش خیابان را خیس کرده باشد).`,
+          `«همه پزشکان درس خوانده‌اند؛ علی درس خوانده است؛ پس علی پزشک است» (عدم شمول حد وسط).`
+        ]
+      },
+      {
+        id: `f-5-2`,
+        parentId: `cat-5`,
+        cat: 5,
+        level: 2,
+        num: `۲`,
+        title: `تعمیم شتاب‌زده`,
+        shortDesc: `نتیجه‌گیری کلی از نمونه‌های اندک`,
+        concept: `رسیدن به یک حکم کلی درباره تمام اعضای یک گروه بر اساس مشاهده تعداد اندک یا نمونه‌های غیرمعرف.`,
+        detail: `در استقرای منطقی، نمونه باید به اندازه کافی بزرگ و تصادفی باشد. تعمیم شتاب‌زده زمانی رخ می‌دهد که از یک یا دو تجربه شخصی، حکمی همگانی صادر می‌کنیم.`,
+        mechanism: `بررسی حجم نمونه و میزان نمایندگی آن از کل جامعه آماری.`,
+        examples: [
+          `«دو بار در این رستوران غذا خوردم و سرد بود؛ پس همه غذاهای این شهر بی‌کیفیت‌اند.»`,
+          `«چون دو راننده تاکسی با من بدبرخورد کردند، همه رانندگان این شهر بی‌ادب‌اند.»`
+        ]
+      },
+      {
+        id: `f-5-3`,
+        parentId: `cat-5`,
+        cat: 5,
+        level: 2,
+        num: `۳`,
+        title: `علت جعلی`,
+        shortDesc: `اشتباه‌گرفتن هم‌زمانی یا توالی با علیت`,
+        concept: `معرفی کردن یک پدیده به عنوان علت پدیده دیگر، صرفاً به دلیل آنکه پیش از آن رخ داده یا هم‌زمان با آن تغییر کرده است (<bdi dir="ltr">Post Hoc / Cum Hoc</bdi>).`,
+        detail: `همبستگی و توالی زمانی شرط لازم برای برخی رابطه‌های علّی هستند، اما به هیچ وجه شرط کافی نیستند. دو پدیده ممکن است بر اثر یک علت سوم رخ دهند یا صرفاً تصادفی هم‌زمان شده باشند.`,
+        mechanism: `جستجوی مکانیسم واقعی تاثیرگذاری و بررسی احتمال وجود عامل سوم پنهان.`,
+        examples: [
+          `«دقیقاً بعد از آنکه پیراهن جدیدم را پوشیدم تیم ما برنده شد؛ پس پیراهن من باعث برد تیم شد!»`,
+          `«در تابستان هم فروش بستنی بالا می‌رود و هم آمار غرق‌شدگی؛ پس بستنی عامل غرق‌شدن است!» (عامل سوم: گرمای هوا).`
+        ]
+      },
+      {
+        id: `f-5-4`,
+        parentId: `cat-5`,
+        cat: 5,
+        level: 2,
+        num: `۴`,
+        title: `مصادره به مطلوب`,
+        shortDesc: `فرض گرفتنِ نتیجه در دل مقدمات استدلال`,
+        concept: `آوردنِ خودِ مدعا (با لفظی دیگر) در یکی از مقدمات استدلال و سپس نتیجه‌گرفتنِ دوباره همان مدعا.`,
+        detail: `در این استدلال، اگرچه صورت استدلال از نظر صوری معتبر به نظر می‌رسد، اما استدلال هیچ معرفت تازه‌ای تولید نمی‌کند؛ زیرا کسی که نتیجه را قبول نداشته باشد، مقدمه هم‌معنی با آن را هم قبول نخواهد داشت.`,
+        mechanism: `بررسی کنید آیا برای پذیرفتن مقدمات، از پیش باید نتیجه استدلال را پذیرفته باشیم یا خیر.`,
+        examples: [
+          `«این کتاب حقیقت مطلق است؛ چون خودش در صفحه اول نوشته که تمام مطالبش حقیقت مطلق است.»`,
+          `«کشتن این جانور غیراخلاقی است، زیرا بی‌رحمانه است و هر کار بی‌رحمانه‌ای غیراخلاقی است» (بدون اثبات بی‌رحمانه بودن آن).`
+        ]
+      },
+      {
+        id: `f-5-5`,
+        parentId: `cat-5`,
+        cat: 5,
+        level: 2,
+        num: `۵`,
+        title: `تمثیل نارسا (قیاس مع‌الفارق)`,
+        shortDesc: `مقایسه دو چیز بدون شباهت در وجه مشترک`,
+        concept: `نتیجه‌گیری درباره شباهت دو موضوع در یک حکم، در حالی که تفاوت‌های بنیادین آن دو موضوع مانع از سرایت حکم است.`,
+        detail: `تمثیل زمانی مفید است که جهت شباهت دو پدیده مستقیماً علت آن حکم باشد؛ اگر تفاوت‌های آن‌ها در بخش اصلی موضوع نادیده گرفته شود، تمثیل گمراه‌کننده خواهد بود.`,
+        mechanism: `تفاوت‌های اساسی میان دو طرف مقایسه را فهرست کنید و ببینید آیا آن تفاوت‌ها حکم را تغییر می‌دهند یا نه.`,
+        examples: [
+          `«دولت هم مثل یک خانواده است؛ همان‌طور که خانواده نباید بیشتر از درآمدش بدهکار شود، دولت هم هرگز نباید اوراق قرضه منتشر کند» (نادیده‌گرفتن ابزارهای پولی و مالیاتی دولت).`,
+          `«اگر به پزشک اجازه می‌دهیم با چاقو بدن را بشکافد، پس هر کسی حق دارد با چاقو به دیگران آسیب بزند.»`
+        ]
+      },
+      {
+        id: `f-5-6`,
+        parentId: `cat-5`,
+        cat: 5,
+        level: 2,
+        num: `۶`,
+        title: `دور منطقی`,
+        shortDesc: `وابستگی متقابل دو گزاره در اثبات هم`,
+        concept: `توقف اثبات گزاره «الف» بر گزاره «ب»، و هم‌زمان توقف اثبات گزاره «ب» بر گزاره «الف».`,
+        detail: `در دور منطقی (توالی بسته استدلالی)، هیچ نقطه آغاز مستقلی بیرون از حلقه وجود ندارد؛ بنابراین هیچ‌یک از دو گزاره واقعاً اثبات نمی‌شوند.`,
+        mechanism: `دنبال کردن زنجیره «چرا؟» برای یافتن نقطه اتکای مستقل بیرون از دو گزاره.`,
+        examples: [
+          `«گفته کارشناس الف معتبر است چون مهندس ب او را تایید کرده؛ و حرف مهندس ب معتبر است چون کارشناس الف صلاحیت او را تایید نموده است.»`,
+          `اثبات درستی یک نظریه با نتایج آزمایشگاهی که تنها با فرض درستی همان نظریه کالیبره شده‌اند.`
+        ]
+      }
+    ];
+
+    /* Build lookup maps */
+    const NODE_MAP = {};
+    const CHILDREN_MAP = {};
+    const ORDERED_IDS = [];
+    for (let i = 0; i < FALLACY_DATA.length; i++) {
+      const item = FALLACY_DATA[i];
+      NODE_MAP[item.id] = item;
+      ORDERED_IDS.push(item.id);
+      if (!CHILDREN_MAP[item.id]) CHILDREN_MAP[item.id] = [];
+      if (item.parentId) {
+        if (!CHILDREN_MAP[item.parentId]) CHILDREN_MAP[item.parentId] = [];
+        CHILDREN_MAP[item.parentId].push(item.id);
+      }
+    }
+
+    const LEAF_TOTAL = FALLACY_DATA.filter(function(n) {
+      return (CHILDREN_MAP[n.id] || []).length === 0;
+    }).length;
+
+    /* Application State */
+    const appState = {
+      mainMode: `tree`, // 'tree' | 'directory'
+      expandedIds: new Set([`root`, `cat-1`]), // Start with Root & Cat 1 expanded to Level 2 for clarity
+      activeSlideId: null,
+      activeCatFilter: null,
+      searchQuery: ``,
+      zoom: 1,
+      studiedIds: new Set()
+    };
+
+    function toPersianDigits(val) {
+      const digits = [`۰`, `۱`, `۲`, `۳`, `۴`, `۵`, `۶`, `۷`, `۸`, `۹`];
+      return String(val).replace(/\d/g, function(d) { return digits[Number(d)]; });
+    }
+
+    function updateStudyProgressUI() {
+      const countEl = document.getElementById(`study-progress-count`);
+      if (countEl) {
+        countEl.textContent = toPersianDigits(appState.studiedIds.size) + ` از ` + toPersianDigits(LEAF_TOTAL);
+      }
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            studiedIds: Array.from(appState.studiedIds),
+            expandedIds: Array.from(appState.expandedIds),
+            mainMode: appState.mainMode
+          });
+        } catch (err) {
+          // Ignore sandbox persistence error if unavailable
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            if (Array.isArray(saved.studiedIds)) {
+              appState.studiedIds = new Set(saved.studiedIds);
+            }
+            if (Array.isArray(saved.expandedIds) && saved.expandedIds.length > 0) {
+              appState.expandedIds = new Set(saved.expandedIds);
+            }
+            if (saved.mainMode === `tree` || saved.mainMode === `directory`) {
+              appState.mainMode = saved.mainMode;
+            }
+          }
+        } catch (err) {
+          // Fallback to defaults
+        }
+      }
+
+      updateStudyProgressUI();
+      setupTreeDragPan();
+      setupKeyboardShortcuts();
+      renderCurrentMainView();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    /* ================= TREE LAYOUT & RENDERING ================= */
+    const TREE_METRICS = {
+      nodeWidth: 236,
+      nodeHeight: 56,
+      levelGap: 78,
+      siblingGap: 14,
+      paddingX: 44,
+      paddingY: 36
+    };
+
+    function isNodeExpanded(id) {
+      return appState.expandedIds.has(id);
+    }
+
+    function computeSubtreeLayout(nodeId, depth, positions) {
+      const children = CHILDREN_MAP[nodeId] || [];
+      const expanded = isNodeExpanded(nodeId) && children.length > 0;
+
+      if (!expanded) {
+        return {
+          height: TREE_METRICS.nodeHeight,
+          centerY: TREE_METRICS.nodeHeight / 2,
+          depthMap: [{ id: nodeId, depth: depth, relY: 0 }]
+        };
+      }
+
+      let cursorY = 0;
+      const childLayouts = [];
+      for (let i = 0; i < children.length; i++) {
+        const cid = children[i];
+        const sub = computeSubtreeLayout(cid, depth + 1, positions);
+        childLayouts.push({ cid: cid, sub: sub, offsetY: cursorY });
+        cursorY += sub.height + (i < children.length - 1 ? TREE_METRICS.siblingGap : 0);
+      }
+
+      const totalHeight = Math.max(TREE_METRICS.nodeHeight, cursorY);
+      const firstCenter = childLayouts[0].offsetY + childLayouts[0].sub.centerY;
+      const lastChild = childLayouts[childLayouts.length - 1];
+      const lastCenter = lastChild.offsetY + lastChild.sub.centerY;
+      const myCenterY = (firstCenter + lastCenter) / 2;
+
+      const combined = [{ id: nodeId, depth: depth, relY: myCenterY - TREE_METRICS.nodeHeight / 2 }];
+      for (let i = 0; i < childLayouts.length; i++) {
+        const cl = childLayouts[i];
+        for (let j = 0; j < cl.sub.depthMap.length; j++) {
+          const item = cl.sub.depthMap[j];
+          combined.push({
+            id: item.id,
+            depth: item.depth,
+            relY: cl.offsetY + item.relY
+          });
+        }
+      }
+
+      return {
+        height: totalHeight,
+        centerY: myCenterY,
+        depthMap: combined
+      };
+    }
+
+    function renderTree() {
+      const stage = document.getElementById(`tree-stage`);
+      const svg = document.getElementById(`tree-svg`);
+      const nodesLayer = document.getElementById(`tree-nodes-layer`);
+      const viewport = document.getElementById(`tree-viewport`);
+      if (!stage || !svg || !nodesLayer || !viewport) return;
+
+      const layout = computeSubtreeLayout(`root`, 0, {});
+      let maxDepth = 0;
+      for (let i = 0; i < layout.depthMap.length; i++) {
+        if (layout.depthMap[i].depth > maxDepth) maxDepth = layout.depthMap[i].depth;
+      }
+
+      const stepX = TREE_METRICS.nodeWidth + TREE_METRICS.levelGap;
+      const canvasWidth = Math.max(viewport.clientWidth || 900, (maxDepth + 1) * stepX - TREE_METRICS.levelGap + TREE_METRICS.paddingX * 2);
+      const canvasHeight = Math.max(500, layout.height + TREE_METRICS.paddingY * 2);
+
+      stage.style.width = canvasWidth + `px`;
+      stage.style.height = canvasHeight + `px`;
+      stage.style.transform = `scale(` + appState.zoom + `)`;
+      svg.setAttribute(`width`, canvasWidth);
+      svg.setAttribute(`height`, canvasHeight);
+      svg.setAttribute(`viewBox`, `0 0 ` + canvasWidth + ` ` + canvasHeight);
+
+      /* Place Root on the Right, branching Leftwards for natural RTL flow */
+      const coordMap = {};
+      for (let i = 0; i < layout.depthMap.length; i++) {
+        const entry = layout.depthMap[i];
+        const x = canvasWidth - TREE_METRICS.paddingX - TREE_METRICS.nodeWidth - (entry.depth * stepX);
+        const y = TREE_METRICS.paddingY + entry.relY;
+        coordMap[entry.id] = { x: x, y: y };
+      }
+
+      /* Render SVG Bezier Edges */
+      let svgHtml = ``;
+      for (let i = 0; i < layout.depthMap.length; i++) {
+        const entry = layout.depthMap[i];
+        const parentNode = NODE_MAP[entry.id];
+        const children = CHILDREN_MAP[entry.id] || [];
+        if (!isNodeExpanded(entry.id) || children.length === 0) continue;
+
+        const pCoord = coordMap[entry.id];
+        const startX = pCoord.x; // Left edge of parent in RTL
+        const startY = pCoord.y + TREE_METRICS.nodeHeight / 2;
+
+        for (let c = 0; c < children.length; c++) {
+          const cid = children[c];
+          const cCoord = coordMap[cid];
+          if (!cCoord) continue;
+          const endX = cCoord.x + TREE_METRICS.nodeWidth; // Right edge of child
+          const endY = cCoord.y + TREE_METRICS.nodeHeight / 2;
+          const midX = (startX + endX) / 2;
+          const cNode = NODE_MAP[cid];
+          const catClass = `tree-edge-cat-` + (cNode ? cNode.cat : 0);
+
+          svgHtml += `<path class="tree-edge ` + catClass + `" d="M ` + startX + ` ` + startY + ` C ` + midX + ` ` + startY + `, ` + midX + ` ` + endY + `, ` + endX + ` ` + endY + `" />`;
+        }
+      }
+      svg.innerHTML = svgHtml;
+
+      /* Render HTML Nodes */
+      let nodesHtml = ``;
+      for (let i = 0; i < layout.depthMap.length; i++) {
+        const entry = layout.depthMap[i];
+        const item = NODE_MAP[entry.id];
+        const pos = coordMap[entry.id];
+        if (!item || !pos) continue;
+
+        const children = CHILDREN_MAP[item.id] || [];
+        const hasChildren = children.length > 0;
+        const expanded = isNodeExpanded(item.id);
+        const isStudied = appState.studiedIds.has(item.id);
+        const isHighlight = appState.activeCatFilter && item.cat === appState.activeCatFilter;
+
+        let levelClass = `is-leaf`;
+        if (item.level === 0) levelClass = `is-root`;
+        else if (item.level === 1) levelClass = `is-cat`;
+        else if (item.level === 2 && hasChildren) levelClass = `is-sub`;
+
+        nodesHtml += `<div class="tree-node ` + levelClass + (isHighlight ? ` is-highlighted` : ``) + `" data-cat="` + item.cat + `" data-node-id="` + item.id + `" style="left:` + pos.x + `px;top:` + pos.y + `px;width:` + TREE_METRICS.nodeWidth + `px;height:` + TREE_METRICS.nodeHeight + `px;">`;
+
+        nodesHtml += `<button type="button" class="node-main-btn" onclick="openNodeSlide('` + item.id + `')" title="مشاهده توضیحات و مثال‌های ` + item.title + `">`;
+        nodesHtml += `<div class="node-title-row">`;
+        nodesHtml += `<span class="node-title">` + item.title + `</span>`;
+        nodesHtml += `<span style="display:inline-flex;align-items:center;gap:4px;">`;
+        if (isStudied) {
+          nodesHtml += `<span class="node-studied-dot" title="مطالعه‌شده" aria-label="مطالعه‌شده"></span>`;
+        }
+        nodesHtml += `<span class="node-num">` + item.num + `</span>`;
+        nodesHtml += `</span>`;
+        nodesHtml += `</div>`;
+        nodesHtml += `<span class="node-sub">` + item.shortDesc + `</span>`;
+        nodesHtml += `</button>`;
+
+        if (hasChildren) {
+          nodesHtml += `<button type="button" class="node-toggle-btn" onclick="toggleBranch('` + item.id + `', event)" aria-expanded="` + (expanded ? `true` : `false`) + `" aria-label="` + (expanded ? `بستن زیرشاخه‌های ` : `باز کردن زیرشاخه‌های `) + item.title + `">`;
+          nodesHtml += `<span>` + (expanded ? `−` : `+`) + `</span>`;
+          nodesHtml += `<span class="toggle-count">` + toPersianDigits(children.length) + `</span>`;
+          nodesHtml += `</button>`;
+        }
+        nodesHtml += `</div>`;
+      }
+      nodesLayer.innerHTML = nodesHtml;
+
+      /* Scroll rightwards on initial fit so Root is clearly visible on the right */
+      if (!viewport.dataset.initializedScroll) {
+        viewport.scrollLeft = Math.max(0, (canvasWidth * appState.zoom) - viewport.clientWidth);
+        viewport.dataset.initializedScroll = `true`;
+      }
+      updateZoomLabel();
+    }
+
+    function toggleBranch(nodeId, ev) {
+      if (ev) ev.stopPropagation();
+      if (appState.expandedIds.has(nodeId)) {
+        if (nodeId !== `root`) appState.expandedIds.delete(nodeId);
+      } else {
+        appState.expandedIds.add(nodeId);
+      }
+      renderTree();
+      persistState();
+    }
+
+    function safeScrollTo(el, left, top) {
+      if (!el) return;
+      if (typeof el.scrollTo === `function`) {
+        el.scrollTo({ left: left, top: top, behavior: `smooth` });
+      } else {
+        el.scrollLeft = left;
+        el.scrollTop = top;
+      }
+    }
+
+    function safeScrollIntoView(el) {
+      if (el && typeof el.scrollIntoView === `function`) {
+        el.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function expandAllBranches() {
+      for (let i = 0; i < FALLACY_DATA.length; i++) {
+        const item = FALLACY_DATA[i];
+        if ((CHILDREN_MAP[item.id] || []).length > 0) {
+          appState.expandedIds.add(item.id);
+        }
+      }
+      renderTree();
+      const vp = document.getElementById(`tree-viewport`);
+      if (vp) {
+        safeScrollTo(vp, Math.max(0, vp.scrollWidth - vp.clientWidth), 0);
+      }
+      persistState();
+    }
+
+    function collapseToCategories() {
+      appState.expandedIds = new Set([`root`]);
+      appState.activeCatFilter = null;
+      updateKpiActiveStyles();
+      renderTree();
+      resetZoomAndScroll();
+      persistState();
+    }
+
+    function focusCategoryFromKpi(catId) {
+      const catNode = NODE_MAP[catId];
+      if (!catNode) return;
+
+      if (appState.activeSlideId) {
+        openNodeSlide(catId);
+        return;
+      }
+
+      appState.activeCatFilter = catNode.cat;
+      updateKpiActiveStyles();
+
+      if (appState.mainMode === `directory`) {
+        renderDirectory();
+        const sectionEl = document.getElementById(`dir-section-` + catId);
+        safeScrollIntoView(sectionEl);
+        return;
+      }
+
+      appState.expandedIds.add(`root`);
+      appState.expandedIds.add(catId);
+      renderTree();
+
+      /* Center the selected category node inside the tree viewport */
+      const vp = document.getElementById(`tree-viewport`);
+      const targetEl = document.querySelector(`.tree-node[data-node-id="` + catId + `"]`);
+      if (vp && targetEl) {
+        const leftVal = parseFloat(targetEl.style.left || `0`) * appState.zoom;
+        const topVal = parseFloat(targetEl.style.top || `0`) * appState.zoom;
+        safeScrollTo(
+          vp,
+          Math.max(0, leftVal - vp.clientWidth / 2 + 120),
+          Math.max(0, topVal - vp.clientHeight / 2 + 40)
+        );
+      }
+      persistState();
+    }
+
+    function updateKpiActiveStyles() {
+      const btns = document.querySelectorAll(`.cat-kpi-btn`);
+      for (let i = 0; i < btns.length; i++) {
+        const catNum = Number(btns[i].getAttribute(`data-cat`));
+        if (appState.activeCatFilter === catNum) {
+          btns[i].classList.add(`active-filter`);
+        } else {
+          btns[i].classList.remove(`active-filter`);
+        }
+      }
+    }
+
+    function adjustZoom(delta) {
+      const next = Math.min(1.25, Math.max(0.55, Number((appState.zoom + delta).toFixed(2))));
+      appState.zoom = next;
+      const stage = document.getElementById(`tree-stage`);
+      if (stage) stage.style.transform = `scale(` + appState.zoom + `)`;
+      updateZoomLabel();
+    }
+
+    function updateZoomLabel() {
+      const el = document.getElementById(`zoom-readout`);
+      if (el) el.textContent = Math.round(appState.zoom * 100) + `%`;
+    }
+
+    function resetZoomAndScroll() {
+      appState.zoom = 1;
+      const stage = document.getElementById(`tree-stage`);
+      const vp = document.getElementById(`tree-viewport`);
+      if (stage) stage.style.transform = `scale(1)`;
+      updateZoomLabel();
+      if (vp) {
+        safeScrollTo(vp, Math.max(0, vp.scrollWidth - vp.clientWidth), 0);
+      }
+    }
+
+    function setupTreeDragPan() {
+      const vp = document.getElementById(`tree-viewport`);
+      if (!vp) return;
+      let isDown = false;
+      let startX = 0;
+      let startY = 0;
+      let scrollLeft = 0;
+      let scrollTop = 0;
+
+      vp.addEventListener(`mousedown`, function(e) {
+        if (e.target.closest(`button`)) return;
+        isDown = true;
+        vp.classList.add(`is-dragging`);
+        startX = e.pageX - vp.offsetLeft;
+        startY = e.pageY - vp.offsetTop;
+        scrollLeft = vp.scrollLeft;
+        scrollTop = vp.scrollTop;
+      });
+      window.addEventListener(`mouseup`, function() {
+        if (!isDown) return;
+        isDown = false;
+        vp.classList.remove(`is-dragging`);
+      });
+      vp.addEventListener(`mousemove`, function(e) {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - vp.offsetLeft;
+        const y = e.pageY - vp.offsetTop;
+        vp.scrollLeft = scrollLeft - (x - startX);
+        vp.scrollTop = scrollTop - (y - startY);
+      });
+    }
+
+    /* ================= DIRECTORY MODE RENDERING ================= */
+    function renderDirectory() {
+      const container = document.getElementById(`directory-workspace`);
+      if (!container) return;
+
+      const cats = CHILDREN_MAP[`root`] || [];
+      let html = ``;
+      for (let i = 0; i < cats.length; i++) {
+        const catId = cats[i];
+        const cat = NODE_MAP[catId];
+        if (!cat) continue;
+        const children = CHILDREN_MAP[catId] || [];
+
+        html += `<article class="cat-section" id="dir-section-` + cat.id + `">`;
+        html += `<div class="cat-section-header">`;
+        html += `<div class="cat-section-title-wrap">`;
+        html += `<span class="cat-tag cat-tag-` + cat.cat + `">دسته ` + cat.num + `</span>`;
+        html += `<h2 class="cat-section-title">` + cat.title + `</h2>`;
+        html += `</div>`;
+        html += `<button type="button" class="btn btn-secondary" onclick="openNodeSlide('` + cat.id + `')">باز کردن کارت توضیحات دسته</button>`;
+        html += `</div>`;
+        html += `<p class="slide-prose" style="color:var(--on-surface-variant);margin-bottom:var(--space-md);">` + cat.concept + `</p>`;
+
+        if (cat.id === `cat-1`) {
+          for (let s = 0; s < children.length; s++) {
+            const subId = children[s];
+            const sub = NODE_MAP[subId];
+            const leaves = CHILDREN_MAP[subId] || [];
+            if (!sub) continue;
+
+            html += `<div class="subbranch-block">`;
+            html += `<div class="subbranch-heading">`;
+            html += `<h3>` + sub.num + `. ` + sub.title + ` (` + toPersianDigits(leaves.length) + ` مورد)</h3>`;
+            html += `<button type="button" class="btn btn-secondary" onclick="openNodeSlide('` + sub.id + `')">کارت ` + sub.title + `</button>`;
+            html += `</div>`;
+            html += `<div class="card-grid">`;
+            for (let l = 0; l < leaves.length; l++) {
+              html += buildDirectoryCardHtml(NODE_MAP[leaves[l]]);
+            }
+            html += `</div></div>`;
+          }
+        } else {
+          html += `<div class="card-grid">`;
+          for (let c = 0; c < children.length; c++) {
+            html += buildDirectoryCardHtml(NODE_MAP[children[c]]);
+          }
+          html += `</div>`;
+        }
+        html += `</article>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function buildDirectoryCardHtml(item) {
+      if (!item) return ``;
+      const studied = appState.studiedIds.has(item.id);
+      return `<button type="button" class="fallacy-grid-card" onclick="openNodeSlide('` + item.id + `')">` +
+        `<div class="fallacy-grid-card-top">` +
+        `<span class="fallacy-grid-name">` + item.num + `. ` + item.title + `</span>` +
+        (studied ? `<span class="node-studied-dot" title="مطالعه‌شده"></span>` : `<span class="index-num">` + item.num + `</span>`) +
+        `</div>` +
+        `<span class="fallacy-grid-def">` + item.concept + `</span>` +
+        `</button>`;
+    }
+
+    /* ================= VIEW SWITCHING & SLIDE VIEW ================= */
+    function setMainMode(mode) {
+      appState.mainMode = mode;
+      appState.activeSlideId = null;
+
+      const treeBtn = document.getElementById(`view-tree-btn`);
+      const dirBtn = document.getElementById(`view-directory-btn`);
+      if (treeBtn) treeBtn.classList.toggle(`is-active`, mode === `tree`);
+      if (dirBtn) dirBtn.classList.toggle(`is-active`, mode === `directory`);
+
+      renderCurrentMainView();
+      persistState();
+    }
+
+    function renderCurrentMainView() {
+      const treeWs = document.getElementById(`tree-workspace`);
+      const dirWs = document.getElementById(`directory-workspace`);
+      const slideWs = document.getElementById(`slide-workspace`);
+
+      if (appState.activeSlideId) {
+        if (treeWs) treeWs.hidden = true;
+        if (dirWs) dirWs.hidden = true;
+        if (slideWs) slideWs.hidden = false;
+        renderSlideView(appState.activeSlideId);
+        return;
+      }
+
+      if (slideWs) slideWs.hidden = true;
+      if (appState.mainMode === `directory`) {
+        if (treeWs) treeWs.hidden = true;
+        if (dirWs) dirWs.hidden = false;
+        renderDirectory();
+      } else {
+        if (dirWs) dirWs.hidden = true;
+        if (treeWs) treeWs.hidden = false;
+        renderTree();
+      }
+    }
+
+    function openNodeSlide(nodeId) {
+      if (!NODE_MAP[nodeId]) return;
+      appState.activeSlideId = nodeId;
+      renderCurrentMainView();
+      const slideWs = document.getElementById(`slide-workspace`);
+      safeScrollIntoView(slideWs);
+    }
+
+    function returnToTree() {
+      appState.activeSlideId = null;
+      renderCurrentMainView();
+      const controls = document.getElementById(`main-controls-panel`);
+      safeScrollIntoView(controls);
+    }
+
+    function navigateSlide(step) {
+      if (!appState.activeSlideId) return;
+      const idx = ORDERED_IDS.indexOf(appState.activeSlideId);
+      if (idx === -1) return;
+      const nextIdx = idx + step;
+      if (nextIdx >= 0 && nextIdx < ORDERED_IDS.length) {
+        openNodeSlide(ORDERED_IDS[nextIdx]);
+      }
+    }
+
+    function renderSlideView(nodeId) {
+      const item = NODE_MAP[nodeId];
+      if (!item) return;
+
+      const card = document.getElementById(`slide-card`);
+      if (card) card.setAttribute(`data-cat`, String(item.cat));
+
+      /* Breadcrumbs */
+      const chain = [];
+      let curr = item;
+      while (curr) {
+        chain.unshift(curr);
+        curr = curr.parentId ? NODE_MAP[curr.parentId] : null;
+      }
+      const crumbList = document.getElementById(`slide-breadcrumbs`);
+      if (crumbList) {
+        let cHtml = ``;
+        for (let i = 0; i < chain.length; i++) {
+          const cNode = chain[i];
+          const isLast = i === chain.length - 1;
+          if (i > 0) cHtml += `<li class="crumb-sep" aria-hidden="true">/</li>`;
+          if (isLast) {
+            cHtml += `<li><span class="crumb-current">` + cNode.title + `</span></li>`;
+          } else {
+            cHtml += `<li><button type="button" class="crumb-btn" onclick="openNodeSlide('` + cNode.id + `')">` + cNode.title + `</button></li>`;
+          }
+        }
+        crumbList.innerHTML = cHtml;
+      }
+
+      /* Counter & Prev/Next buttons */
+      const orderIdx = ORDERED_IDS.indexOf(nodeId);
+      const counterEl = document.getElementById(`slide-counter`);
+      if (counterEl) {
+        counterEl.textContent = `اسلاید ` + toPersianDigits(orderIdx + 1) + ` از ` + toPersianDigits(ORDERED_IDS.length);
+      }
+      const prevIds = [`prev-slide-btn`, `prev-slide-btn-bottom`];
+      const nextIds = [`next-slide-btn`, `next-slide-btn-bottom`];
+      for (let i = 0; i < prevIds.length; i++) {
+        const b = document.getElementById(prevIds[i]);
+        if (b) b.disabled = orderIdx <= 0;
+      }
+      for (let i = 0; i < nextIds.length; i++) {
+        const b = document.getElementById(nextIds[i]);
+        if (b) b.disabled = orderIdx >= ORDERED_IDS.length - 1;
+      }
+
+      /* Header badges & text */
+      const badgesEl = document.getElementById(`slide-badges`);
+      if (badgesEl) {
+        let bHtml = ``;
+        if (item.cat > 0) {
+          const catNode = NODE_MAP[`cat-` + item.cat];
+          bHtml += `<span class="cat-tag cat-tag-` + item.cat + `">` + (catNode ? catNode.title : ``) + `</span>`;
+        } else {
+          bHtml += `<span class="dossier-pill">نمای کلی دسته‌بندی</span>`;
+        }
+        bHtml += `<span class="index-num">کد ` + item.num + `</span>`;
+        if (item.level === 1) bHtml += `<span class="dossier-meta">دسته‌بندی اصلی</span>`;
+        else if (item.level === 2 && (CHILDREN_MAP[item.id] || []).length > 0) bHtml += `<span class="dossier-meta">زیرشاخه تبیینی</span>`;
+        else if (item.level >= 2) bHtml += `<span class="dossier-meta">مغالطه منطقی</span>`;
+        badgesEl.innerHTML = bHtml;
+      }
+
+      const titleEl = document.getElementById(`slide-title`);
+      const conceptEl = document.getElementById(`slide-concept`);
+      const detailEl = document.getElementById(`slide-detail`);
+      const mechEl = document.getElementById(`slide-mechanism`);
+      const rootsEl = document.getElementById(`slide-roots-list`);
+      const examplesEl = document.getElementById(`slide-examples`);
+
+      if (titleEl) titleEl.textContent = item.title;
+      if (conceptEl) conceptEl.textContent = item.concept;
+      if (detailEl) detailEl.textContent = item.detail;
+      if (mechEl) mechEl.textContent = item.mechanism;
+
+      if (rootsEl) {
+        if (Array.isArray(item.roots) && item.roots.length > 0) {
+          let rHtml = ``;
+          for (let i = 0; i < item.roots.length; i++) {
+            rHtml += `<li>` + item.roots[i] + `</li>`;
+          }
+          rootsEl.innerHTML = rHtml;
+          rootsEl.hidden = false;
+        } else {
+          rootsEl.innerHTML = ``;
+          rootsEl.hidden = true;
+        }
+      }
+
+      if (examplesEl) {
+        let exHtml = ``;
+        const exList = item.examples || [];
+        for (let i = 0; i < exList.length; i++) {
+          exHtml += `<li class="example-item">` + exList[i] + `</li>`;
+        }
+        examplesEl.innerHTML = exHtml;
+      }
+
+      /* Studied button state */
+      const studiedBtn = document.getElementById(`mark-studied-btn`);
+      if (studiedBtn) {
+        const isStudied = appState.studiedIds.has(item.id);
+        studiedBtn.textContent = isStudied ? `مطالعه‌شده ✓` : `علامت‌گذاری مطالعه‌شده`;
+        studiedBtn.classList.toggle(`is-active`, isStudied);
+      }
+
+      /* Children section if category or sub-branch */
+      const childrenSec = document.getElementById(`slide-children-section`);
+      const childrenGrid = document.getElementById(`slide-children-grid`);
+      const children = CHILDREN_MAP[item.id] || [];
+      if (childrenSec && childrenGrid) {
+        if (children.length > 0) {
+          let chHtml = ``;
+          for (let i = 0; i < children.length; i++) {
+            chHtml += buildDirectoryCardHtml(NODE_MAP[children[i]]);
+          }
+          childrenGrid.innerHTML = chHtml;
+          childrenSec.hidden = false;
+        } else {
+          childrenGrid.innerHTML = ``;
+          childrenSec.hidden = true;
+        }
+      }
+
+      /* Siblings strip */
+      const sibSec = document.getElementById(`slide-siblings-section`);
+      const sibStrip = document.getElementById(`slide-siblings-strip`);
+      const siblings = item.parentId ? (CHILDREN_MAP[item.parentId] || []) : [];
+      if (sibSec && sibStrip) {
+        if (siblings.length > 1) {
+          let sHtml = ``;
+          for (let i = 0; i < siblings.length; i++) {
+            const sib = NODE_MAP[siblings[i]];
+            if (!sib) continue;
+            sHtml += `<button type="button" class="sibling-chip` + (sib.id === item.id ? ` is-current` : ``) + `" onclick="openNodeSlide('` + sib.id + `')">` + sib.num + `. ` + sib.title + `</button>`;
+          }
+          sibStrip.innerHTML = sHtml;
+          sibSec.hidden = false;
+        } else {
+          sibStrip.innerHTML = ``;
+          sibSec.hidden = true;
+        }
+      }
+    }
+
+    function toggleCurrentStudied() {
+      if (!appState.activeSlideId) return;
+      if (appState.studiedIds.has(appState.activeSlideId)) {
+        appState.studiedIds.delete(appState.activeSlideId);
+      } else {
+        appState.studiedIds.add(appState.activeSlideId);
+      }
+      updateStudyProgressUI();
+      renderSlideView(appState.activeSlideId);
+      persistState();
+    }
+
+    /* ================= SEARCH ================= */
+    function handleSearch(rawQuery) {
+      const q = (rawQuery || ``).trim();
+      appState.searchQuery = q;
+
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      const panel = document.getElementById(`search-results-panel`);
+      const countEl = document.getElementById(`search-results-count`);
+      const grid = document.getElementById(`search-results-grid`);
+      if (!panel || !grid || !countEl) return;
+
+      if (clearBtn) clearBtn.hidden = q.length === 0;
+
+      if (q.length < 2) {
+        panel.hidden = true;
+        grid.innerHTML = ``;
+        return;
+      }
+
+      const normQ = q.toLowerCase();
+      const matches = [];
+      for (let i = 0; i < FALLACY_DATA.length; i++) {
+        const item = FALLACY_DATA[i];
+        const haystack = [
+          item.title,
+          item.concept,
+          item.detail,
+          item.mechanism,
+          (item.examples || []).join(` `)
+        ].join(` `).toLowerCase();
+
+        if (haystack.indexOf(normQ) !== -1) {
+          matches.push(item);
+        }
+      }
+
+      panel.hidden = false;
+      countEl.textContent = toPersianDigits(matches.length) + ` نتیجه برای «` + q + `»`;
+
+      if (matches.length === 0) {
+        grid.innerHTML = `<div class="aside-box" style="grid-column:1/-1;">موردی یافت نشد. عبارت دیگری مانند «اشتراک لفظ»، «توریه»، «پهلوان‌پنبه» یا «تغییر موضع» را امتحان کنید.</div>`;
+        return;
+      }
+
+      let html = ``;
+      for (let i = 0; i < matches.length; i++) {
+        const m = matches[i];
+        const parentName = m.parentId && NODE_MAP[m.parentId] ? NODE_MAP[m.parentId].title : `ساختار کل`;
+        html += `<button type="button" class="search-hit-btn" onclick="openNodeSlide('` + m.id + `')">`;
+        html += `<span class="search-hit-meta">` + parentName + ` • کد ` + m.num + `</span>`;
+        html += `<span class="search-hit-title">` + m.title + `</span>`;
+        html += `<span class="search-hit-snippet">` + m.concept + `</span>`;
+        html += `</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function clearSearch() {
+      const input = document.getElementById(`search-input`);
+      if (input) input.value = ``;
+      handleSearch(``);
+    }
+
+    function setupKeyboardShortcuts() {
+      window.addEventListener(`keydown`, function(e) {
+        if (!appState.activeSlideId) return;
+        if (e.target && (e.target.tagName === `INPUT` || e.target.tagName === `TEXTAREA`)) return;
+        if (e.key === `Escape`) {
+          returnToTree();
+        } else if (e.key === `ArrowLeft`) {
+          navigateSlide(1);
+        } else if (e.key === `ArrowRight`) {
+          navigateSlide(-1);
+        }
+      });
+
+      window.addEventListener(`resize`, function() {
+        if (!appState.activeSlideId && appState.mainMode === `tree`) {
+          renderTree();
+        }
+      });
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
